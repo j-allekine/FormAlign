@@ -1,0 +1,1552 @@
+{
+  "form": "Municipal Form No. 103 (Revised August 2016)",
+  "source": "death cert scanned.pdf",
+  "coordinate_system": {
+    "units": "PDF points (1/72 inch)",
+    "origin": "top-left",
+    "x_direction": "right",
+    "y_direction": "down"
+  },
+  "pages": [
+    {
+      "page": 1,
+      "width": 595,
+      "height": 841,
+      "side": "front"
+    }
+  ],
+  "calibration_status": "Front-page alignment approved by the user on their printer.",
+  "coverage_notes": [
+    "Sections 28 and 29 are intentionally excluded from data entry and printing.",
+    "The reverse side, including sections 14–19a, was not supplied.",
+    "Signature areas are mapped for reference and excluded from printing by default.",
+    "Each box describes a usable placement area. The text baseline depends on the chosen font and size.",
+    "Section 1 name zones are estimated from the printed First, Middle and Last headings."
+  ],
+  "fields": [
+    {
+      "id": "province",
+      "section": "header",
+      "label": "Province",
+      "type": "text",
+      "page": 1,
+      "printable": true,
+      "box": {
+        "x": 102.0,
+        "y": 81.5,
+        "width": 291.0,
+        "height": 12.5
+      },
+      "print_layout": {
+        "font_size_pt": 11,
+        "alignment": "left",
+        "anchor_x_pt": 109.16929133858268,
+        "baseline_y_pt": 92.701171875,
+        "usable_width_pt": 291.0
+      }
+    },
+    {
+      "id": "city_municipality",
+      "section": "header",
+      "label": "City or municipality",
+      "type": "text",
+      "page": 1,
+      "printable": true,
+      "box": {
+        "x": 136.5,
+        "y": 96.5,
+        "width": 256.5,
+        "height": 13.0
+      },
+      "print_layout": {
+        "font_size_pt": 11,
+        "alignment": "left",
+        "anchor_x_pt": 143.66929133858267,
+        "baseline_y_pt": 108.201171875,
+        "usable_width_pt": 256.5
+      }
+    },
+    {
+      "id": "registry_number",
+      "section": "header",
+      "label": "Registry number",
+      "type": "text",
+      "page": 1,
+      "printable": true,
+      "box": {
+        "x": 407.5,
+        "y": 89.5,
+        "width": 171.0,
+        "height": 22.0
+      },
+      "print_layout": {
+        "font_size_pt": 14,
+        "alignment": "center",
+        "anchor_x_pt": 493.0,
+        "baseline_y_pt": 106.47021484375,
+        "usable_width_pt": 171.0
+      }
+    },
+    {
+      "id": "first_name",
+      "section": "1",
+      "label": "First name",
+      "type": "text",
+      "page": 1,
+      "printable": true,
+      "box": {
+        "x": 65.0,
+        "y": 132.5,
+        "width": 139.0,
+        "height": 20.5
+      },
+      "print_layout": {
+        "font_size_pt": 11,
+        "alignment": "center",
+        "anchor_x_pt": 160.5,
+        "baseline_y_pt": 147.083740234375,
+        "usable_width_pt": 139.0,
+        "name_bounds_x_pt": [
+          65.75,
+          203.25
+        ]
+      }
+    },
+    {
+      "id": "middle_name",
+      "section": "1",
+      "label": "Middle name",
+      "type": "text",
+      "page": 1,
+      "printable": true,
+      "box": {
+        "x": 208.5,
+        "y": 132.5,
+        "width": 79.0,
+        "height": 20.5
+      },
+      "print_layout": {
+        "font_size_pt": 11,
+        "alignment": "center",
+        "anchor_x_pt": 248,
+        "baseline_y_pt": 147.083740234375,
+        "usable_width_pt": 79.0,
+        "name_bounds_x_pt": [
+          209.25,
+          286.75
+        ]
+      }
+    },
+    {
+      "id": "last_name",
+      "section": "1",
+      "label": "Last name",
+      "type": "text",
+      "page": 1,
+      "printable": true,
+      "box": {
+        "x": 291.5,
+        "y": 132.5,
+        "width": 158.5,
+        "height": 20.5
+      },
+      "print_layout": {
+        "font_size_pt": 11,
+        "alignment": "center",
+        "anchor_x_pt": 347,
+        "baseline_y_pt": 147.083740234375,
+        "usable_width_pt": 158.5,
+        "name_bounds_x_pt": [
+          292.25,
+          449.25
+        ]
+      }
+    },
+    {
+      "id": "sex",
+      "section": "2",
+      "label": "Sex",
+      "type": "text",
+      "page": 1,
+      "printable": true,
+      "box": {
+        "x": 460.0,
+        "y": 131.5,
+        "width": 118.5,
+        "height": 21.5
+      },
+      "print_layout": {
+        "font_size_pt": 11,
+        "alignment": "center",
+        "anchor_x_pt": 519.25,
+        "baseline_y_pt": 146.583740234375,
+        "usable_width_pt": 118.5
+      }
+    },
+    {
+      "id": "death_date",
+      "section": "3",
+      "label": "Date of death (day, month, year)",
+      "type": "date",
+      "page": 1,
+      "printable": true,
+      "box": {
+        "x": 61.0,
+        "y": 173.5,
+        "width": 131.0,
+        "height": 19.5
+      },
+      "print_layout": {
+        "font_size_pt": 11,
+        "alignment": "center",
+        "anchor_x_pt": 126.5,
+        "baseline_y_pt": 187.583740234375,
+        "usable_width_pt": 131.0
+      }
+    },
+    {
+      "id": "birth_day",
+      "section": "4",
+      "label": "Birth day",
+      "type": "text",
+      "page": 1,
+      "printable": true,
+      "box": {
+        "x": 266.5,
+        "y": 173.5,
+        "width": 22.5,
+        "height": 18.5
+      },
+      "print_layout": {
+        "font_size_pt": 11,
+        "alignment": "right",
+        "anchor_x_pt": 280.0,
+        "baseline_y_pt": 187.083740234375,
+        "usable_width_pt": 22.5
+      }
+    },
+    {
+      "id": "birth_month",
+      "section": "4",
+      "label": "Birth month",
+      "type": "text",
+      "page": 1,
+      "printable": true,
+      "box": {
+        "x": 291.0,
+        "y": 173.5,
+        "width": 32.5,
+        "height": 18.5
+      },
+      "print_layout": {
+        "font_size_pt": 11,
+        "alignment": "right",
+        "anchor_x_pt": 317.5,
+        "baseline_y_pt": 187.083740234375,
+        "usable_width_pt": 32.5
+      }
+    },
+    {
+      "id": "birth_year",
+      "section": "4",
+      "label": "Birth year",
+      "type": "text",
+      "page": 1,
+      "printable": true,
+      "box": {
+        "x": 325.5,
+        "y": 173.5,
+        "width": 23.5,
+        "height": 18.5
+      },
+      "print_layout": {
+        "font_size_pt": 11,
+        "alignment": "right",
+        "anchor_x_pt": 346.0,
+        "baseline_y_pt": 187.083740234375,
+        "usable_width_pt": 27.5
+      }
+    },
+    {
+      "id": "age_years",
+      "section": "5",
+      "label": "Completed years",
+      "type": "text",
+      "page": 1,
+      "printable": true,
+      "box": {
+        "x": 357.5,
+        "y": 182.5,
+        "width": 79.5,
+        "height": 11.0
+      },
+      "print_layout": {
+        "font_size_pt": 11,
+        "alignment": "center",
+        "anchor_x_pt": 397.25,
+        "baseline_y_pt": 192.201171875,
+        "usable_width_pt": 79.5
+      }
+    },
+    {
+      "id": "age_months",
+      "section": "5",
+      "label": "Months",
+      "type": "text",
+      "page": 1,
+      "printable": true,
+      "box": {
+        "x": 444.5,
+        "y": 182.5,
+        "width": 40.0,
+        "height": 11.0
+      },
+      "print_layout": {
+        "font_size_pt": 11,
+        "alignment": "center",
+        "anchor_x_pt": 464.5,
+        "baseline_y_pt": 192.201171875,
+        "usable_width_pt": 40.0
+      }
+    },
+    {
+      "id": "age_days",
+      "section": "5",
+      "label": "Days",
+      "type": "text",
+      "page": 1,
+      "printable": true,
+      "box": {
+        "x": 490.0,
+        "y": 182.5,
+        "width": 29.0,
+        "height": 11.0
+      },
+      "print_layout": {
+        "font_size_pt": 11,
+        "alignment": "center",
+        "anchor_x_pt": 504.5,
+        "baseline_y_pt": 192.201171875,
+        "usable_width_pt": 29.0
+      }
+    },
+    {
+      "id": "age_hours",
+      "section": "5",
+      "label": "Hours",
+      "type": "text",
+      "page": 1,
+      "printable": true,
+      "box": {
+        "x": 523.5,
+        "y": 182.5,
+        "width": 25.0,
+        "height": 11.0
+      },
+      "print_layout": {
+        "font_size_pt": 11,
+        "alignment": "center",
+        "anchor_x_pt": 536.0,
+        "baseline_y_pt": 192.201171875,
+        "usable_width_pt": 25.0
+      }
+    },
+    {
+      "id": "age_minutes_seconds",
+      "section": "5",
+      "label": "Minutes or seconds",
+      "type": "text",
+      "page": 1,
+      "printable": true,
+      "box": {
+        "x": 552.5,
+        "y": 184.0,
+        "width": 28.0,
+        "height": 9.5
+      },
+      "print_layout": {
+        "font_size_pt": 11,
+        "alignment": "center",
+        "anchor_x_pt": 566.5,
+        "baseline_y_pt": 192.96630859375,
+        "usable_width_pt": 28.0
+      }
+    },
+    {
+      "id": "death_place",
+      "section": "6",
+      "label": "Place of death",
+      "type": "multiline",
+      "page": 1,
+      "printable": true,
+      "box": {
+        "x": 61.5,
+        "y": 208.0,
+        "width": 376.0,
+        "height": 20.5
+      },
+      "print_layout": {
+        "font_size_pt": 11,
+        "alignment": "center",
+        "anchor_x_pt": 249.5,
+        "baseline_y_pt": 222.583740234375,
+        "usable_width_pt": 376.0
+      }
+    },
+    {
+      "id": "civil_status",
+      "section": "7",
+      "label": "Civil status",
+      "type": "text",
+      "page": 1,
+      "printable": true,
+      "box": {
+        "x": 445.5,
+        "y": 213.5,
+        "width": 133.5,
+        "height": 14.0
+      },
+      "print_layout": {
+        "font_size_pt": 11,
+        "alignment": "center",
+        "anchor_x_pt": 512.25,
+        "baseline_y_pt": 226.201171875,
+        "usable_width_pt": 133.5
+      }
+    },
+    {
+      "id": "religion",
+      "section": "8",
+      "label": "Religion or religious sect",
+      "type": "text",
+      "page": 1,
+      "printable": true,
+      "box": {
+        "x": 61.5,
+        "y": 243.0,
+        "width": 130.5,
+        "height": 19.0
+      },
+      "print_layout": {
+        "font_size_pt": 11,
+        "alignment": "center",
+        "anchor_x_pt": 126.75,
+        "baseline_y_pt": 256.833740234375,
+        "usable_width_pt": 130.5
+      }
+    },
+    {
+      "id": "citizenship",
+      "section": "9",
+      "label": "Citizenship",
+      "type": "text",
+      "page": 1,
+      "printable": true,
+      "box": {
+        "x": 201.0,
+        "y": 243.0,
+        "width": 115.0,
+        "height": 19.0
+      },
+      "print_layout": {
+        "font_size_pt": 11,
+        "alignment": "center",
+        "anchor_x_pt": 258.5,
+        "baseline_y_pt": 256.833740234375,
+        "usable_width_pt": 115.0
+      }
+    },
+    {
+      "id": "residence",
+      "section": "10",
+      "label": "Residence",
+      "type": "multiline",
+      "page": 1,
+      "printable": true,
+      "box": {
+        "x": 324.5,
+        "y": 243.0,
+        "width": 255.5,
+        "height": 19.0
+      },
+      "print_layout": {
+        "font_size_pt": 11,
+        "alignment": "left",
+        "anchor_x_pt": 326.0,
+        "baseline_y_pt": 256.833740234375,
+        "usable_width_pt": 255.5,
+        "line_spacing_pt": 8,
+        "vertical_alignment": "center"
+      }
+    },
+    {
+      "id": "occupation",
+      "section": "11",
+      "label": "Occupation",
+      "type": "text",
+      "page": 1,
+      "printable": true,
+      "box": {
+        "x": 61.5,
+        "y": 277.5,
+        "width": 110.0,
+        "height": 17.0
+      },
+      "print_layout": {
+        "font_size_pt": 11,
+        "alignment": "center",
+        "anchor_x_pt": 116.5,
+        "baseline_y_pt": 290.333740234375,
+        "usable_width_pt": 110.0
+      }
+    },
+    {
+      "id": "father_name",
+      "section": "12",
+      "label": "Name of father",
+      "type": "text",
+      "page": 1,
+      "printable": true,
+      "box": {
+        "x": 180.0,
+        "y": 277.5,
+        "width": 194.5,
+        "height": 17.0
+      },
+      "print_layout": {
+        "font_size_pt": 11,
+        "alignment": "center",
+        "anchor_x_pt": 277.25,
+        "baseline_y_pt": 290.333740234375,
+        "usable_width_pt": 194.5
+      }
+    },
+    {
+      "id": "mother_maiden_name",
+      "section": "13",
+      "label": "Maiden name of mother",
+      "type": "text",
+      "page": 1,
+      "printable": true,
+      "box": {
+        "x": 383.0,
+        "y": 277.5,
+        "width": 197.0,
+        "height": 16.5
+      },
+      "print_layout": {
+        "font_size_pt": 11,
+        "alignment": "center",
+        "anchor_x_pt": 481.5,
+        "baseline_y_pt": 290.083740234375,
+        "usable_width_pt": 197.0
+      }
+    },
+    {
+      "id": "cause_immediate",
+      "section": "19b",
+      "label": "Immediate cause",
+      "type": "text",
+      "page": 1,
+      "printable": true,
+      "box": {
+        "x": 189.5,
+        "y": 332.5,
+        "width": 217.0,
+        "height": 9.0
+      },
+      "print_layout": {
+        "font_size_pt": 11,
+        "alignment": "center",
+        "anchor_x_pt": 298.0,
+        "baseline_y_pt": 341.46630859375,
+        "usable_width_pt": 217.0
+      }
+    },
+    {
+      "id": "interval_immediate",
+      "section": "19b",
+      "label": "Immediate cause interval",
+      "type": "text",
+      "page": 1,
+      "printable": true,
+      "box": {
+        "x": 412.5,
+        "y": 332.5,
+        "width": 166.0,
+        "height": 9.0
+      },
+      "print_layout": {
+        "font_size_pt": 11,
+        "alignment": "center",
+        "anchor_x_pt": 495.5,
+        "baseline_y_pt": 341.46630859375,
+        "usable_width_pt": 166.0
+      }
+    },
+    {
+      "id": "cause_antecedent",
+      "section": "19b",
+      "label": "Antecedent cause",
+      "type": "text",
+      "page": 1,
+      "printable": true,
+      "box": {
+        "x": 189.5,
+        "y": 348.5,
+        "width": 217.0,
+        "height": 9.0
+      },
+      "print_layout": {
+        "font_size_pt": 11,
+        "alignment": "center",
+        "anchor_x_pt": 298.0,
+        "baseline_y_pt": 357.46630859375,
+        "usable_width_pt": 217.0
+      }
+    },
+    {
+      "id": "interval_antecedent",
+      "section": "19b",
+      "label": "Antecedent cause interval",
+      "type": "text",
+      "page": 1,
+      "printable": true,
+      "box": {
+        "x": 412.5,
+        "y": 348.5,
+        "width": 166.0,
+        "height": 9.0
+      },
+      "print_layout": {
+        "font_size_pt": 11,
+        "alignment": "center",
+        "anchor_x_pt": 495.5,
+        "baseline_y_pt": 357.46630859375,
+        "usable_width_pt": 166.0
+      }
+    },
+    {
+      "id": "cause_underlying",
+      "section": "19b",
+      "label": "Underlying cause",
+      "type": "text",
+      "page": 1,
+      "printable": true,
+      "box": {
+        "x": 189.5,
+        "y": 365.5,
+        "width": 217.0,
+        "height": 9.0
+      },
+      "print_layout": {
+        "font_size_pt": 11,
+        "alignment": "center",
+        "anchor_x_pt": 298.0,
+        "baseline_y_pt": 374.46630859375,
+        "usable_width_pt": 217.0
+      }
+    },
+    {
+      "id": "interval_underlying",
+      "section": "19b",
+      "label": "Underlying cause interval",
+      "type": "text",
+      "page": 1,
+      "printable": true,
+      "box": {
+        "x": 412.5,
+        "y": 365.5,
+        "width": 166.0,
+        "height": 9.0
+      },
+      "print_layout": {
+        "font_size_pt": 11,
+        "alignment": "center",
+        "anchor_x_pt": 495.5,
+        "baseline_y_pt": 374.46630859375,
+        "usable_width_pt": 166.0
+      }
+    },
+    {
+      "id": "other_conditions",
+      "section": "19b",
+      "label": "Other significant conditions contributing to death",
+      "type": "text",
+      "page": 1,
+      "printable": true,
+      "box": {
+        "x": 265.5,
+        "y": 376.0,
+        "width": 313.0,
+        "height": 8.5
+      },
+      "print_layout": {
+        "font_size_pt": 11,
+        "alignment": "center",
+        "anchor_x_pt": 422.0,
+        "baseline_y_pt": 384.96630859375,
+        "usable_width_pt": 313.0
+      }
+    },
+    {
+      "id": "maternal_pregnant_not_in_labour",
+      "section": "19c",
+      "label": "Pregnant, not in labour",
+      "type": "mark",
+      "page": 1,
+      "printable": true,
+      "box": {
+        "x": 69.5,
+        "y": 405.0,
+        "width": 21.0,
+        "height": 10.0
+      },
+      "print_layout": {
+        "font_size_pt": 11,
+        "alignment": "center",
+        "anchor_x_pt": 80.0,
+        "baseline_y_pt": 414.333740234375,
+        "usable_width_pt": 21.0
+      }
+    },
+    {
+      "id": "maternal_pregnant_in_labour",
+      "section": "19c",
+      "label": "Pregnant, in labour",
+      "type": "mark",
+      "page": 1,
+      "printable": true,
+      "box": {
+        "x": 163.0,
+        "y": 405.0,
+        "width": 21.0,
+        "height": 10.0
+      },
+      "print_layout": {
+        "font_size_pt": 11,
+        "alignment": "center",
+        "anchor_x_pt": 173.5,
+        "baseline_y_pt": 414.333740234375,
+        "usable_width_pt": 21.0
+      }
+    },
+    {
+      "id": "maternal_less_than_42_days",
+      "section": "19c",
+      "label": "Less than 42 days after delivery",
+      "type": "mark",
+      "page": 1,
+      "printable": true,
+      "box": {
+        "x": 255.0,
+        "y": 404.5,
+        "width": 21.0,
+        "height": 10.0
+      },
+      "print_layout": {
+        "font_size_pt": 11,
+        "alignment": "center",
+        "anchor_x_pt": 265.5,
+        "baseline_y_pt": 413.833740234375,
+        "usable_width_pt": 21.0
+      }
+    },
+    {
+      "id": "maternal_42_days_to_year",
+      "section": "19c",
+      "label": "42 days to 1 year after delivery",
+      "type": "mark",
+      "page": 1,
+      "printable": true,
+      "box": {
+        "x": 380.5,
+        "y": 404.0,
+        "width": 21.0,
+        "height": 10.0
+      },
+      "print_layout": {
+        "font_size_pt": 11,
+        "alignment": "center",
+        "anchor_x_pt": 391.0,
+        "baseline_y_pt": 413.333740234375,
+        "usable_width_pt": 21.0
+      }
+    },
+    {
+      "id": "maternal_none",
+      "section": "19c",
+      "label": "None of the choices",
+      "type": "mark",
+      "page": 1,
+      "printable": true,
+      "box": {
+        "x": 500.5,
+        "y": 403.0,
+        "width": 20.5,
+        "height": 10.0
+      },
+      "print_layout": {
+        "font_size_pt": 11,
+        "alignment": "center",
+        "anchor_x_pt": 510.75,
+        "baseline_y_pt": 412.333740234375,
+        "usable_width_pt": 20.5
+      }
+    },
+    {
+      "id": "external_manner",
+      "section": "19d",
+      "label": "Manner of death",
+      "type": "text",
+      "page": 1,
+      "printable": true,
+      "box": {
+        "x": 349.0,
+        "y": 435.5,
+        "width": 165.0,
+        "height": 9.0
+      },
+      "print_layout": {
+        "font_size_pt": 11,
+        "alignment": "center",
+        "anchor_x_pt": 430.0,
+        "baseline_y_pt": 444.46630859375,
+        "usable_width_pt": 165.0
+      }
+    },
+    {
+      "id": "external_place",
+      "section": "19d",
+      "label": "Place of occurrence of external cause",
+      "type": "text",
+      "page": 1,
+      "printable": true,
+      "box": {
+        "x": 387.0,
+        "y": 450.5,
+        "width": 126.0,
+        "height": 8.5
+      },
+      "print_layout": {
+        "font_size_pt": 11,
+        "alignment": "center",
+        "anchor_x_pt": 448.5,
+        "baseline_y_pt": 459.46630859375,
+        "usable_width_pt": 126.0
+      }
+    },
+    {
+      "id": "autopsy",
+      "section": "20",
+      "label": "Autopsy (yes or no)",
+      "type": "text",
+      "page": 1,
+      "printable": true,
+      "box": {
+        "x": 524.0,
+        "y": 441.0,
+        "width": 56.5,
+        "height": 17.5
+      },
+      "print_layout": {
+        "font_size_pt": 11,
+        "alignment": "center",
+        "anchor_x_pt": 551.25,
+        "baseline_y_pt": 454.083740234375,
+        "usable_width_pt": 56.5
+      }
+    },
+    {
+      "id": "attendant_private",
+      "section": "21a",
+      "label": "Private physician",
+      "type": "mark",
+      "page": 1,
+      "printable": true,
+      "box": {
+        "x": 62.5,
+        "y": 488.0,
+        "width": 20.5,
+        "height": 9.0
+      },
+      "print_layout": {
+        "font_size_pt": 11,
+        "alignment": "center",
+        "anchor_x_pt": 71.75,
+        "baseline_y_pt": 496.96630859375,
+        "usable_width_pt": 20.5
+      }
+    },
+    {
+      "id": "attendant_public",
+      "section": "21a",
+      "label": "Public health officer",
+      "type": "mark",
+      "page": 1,
+      "printable": true,
+      "box": {
+        "x": 134.5,
+        "y": 488.0,
+        "width": 19.5,
+        "height": 9.0
+      },
+      "print_layout": {
+        "font_size_pt": 11,
+        "alignment": "center",
+        "anchor_x_pt": 143.25,
+        "baseline_y_pt": 496.96630859375,
+        "usable_width_pt": 19.5
+      }
+    },
+    {
+      "id": "attendant_hospital",
+      "section": "21a",
+      "label": "Hospital authority",
+      "type": "mark",
+      "page": 1,
+      "printable": true,
+      "box": {
+        "x": 197.0,
+        "y": 489.0,
+        "width": 18.5,
+        "height": 8.0
+      },
+      "print_layout": {
+        "font_size_pt": 11,
+        "alignment": "center",
+        "anchor_x_pt": 204.25,
+        "baseline_y_pt": 497.96630859375,
+        "usable_width_pt": 18.5
+      }
+    },
+    {
+      "id": "attendant_none",
+      "section": "21a",
+      "label": "None",
+      "type": "mark",
+      "page": 1,
+      "printable": true,
+      "box": {
+        "x": 267.5,
+        "y": 488.0,
+        "width": 19.0,
+        "height": 9.0
+      },
+      "print_layout": {
+        "font_size_pt": 11,
+        "alignment": "center",
+        "anchor_x_pt": 276.0,
+        "baseline_y_pt": 496.96630859375,
+        "usable_width_pt": 19.0
+      }
+    },
+    {
+      "id": "attendant_other",
+      "section": "21a",
+      "label": "Others",
+      "type": "mark",
+      "page": 1,
+      "printable": true,
+      "box": {
+        "x": 325.5,
+        "y": 487.0,
+        "width": 19.5,
+        "height": 9.0
+      },
+      "print_layout": {
+        "font_size_pt": 11,
+        "alignment": "center",
+        "anchor_x_pt": 334.25,
+        "baseline_y_pt": 495.96630859375,
+        "usable_width_pt": 19.5
+      }
+    },
+    {
+      "id": "attendant_other_detail",
+      "section": "21a",
+      "label": "Other attendant, specify",
+      "type": "text",
+      "page": 1,
+      "printable": true,
+      "box": {
+        "x": 390.0,
+        "y": 486.5,
+        "width": 37.5,
+        "height": 9.0
+      },
+      "print_layout": {
+        "font_size_pt": 11,
+        "alignment": "center",
+        "anchor_x_pt": 407.75,
+        "baseline_y_pt": 495.46630859375,
+        "usable_width_pt": 37.5
+      }
+    },
+    {
+      "id": "attended_from",
+      "section": "21b",
+      "label": "Attended from (mm/dd/yy)",
+      "type": "date",
+      "page": 1,
+      "printable": true,
+      "box": {
+        "x": 459.0,
+        "y": 488.5,
+        "width": 57.0,
+        "height": 9.0
+      },
+      "print_layout": {
+        "font_size_pt": 11,
+        "alignment": "center",
+        "anchor_x_pt": 485.5,
+        "baseline_y_pt": 497.46630859375,
+        "usable_width_pt": 57.0
+      }
+    },
+    {
+      "id": "attended_to",
+      "section": "21b",
+      "label": "Attended to (mm/dd/yy)",
+      "type": "date",
+      "page": 1,
+      "printable": true,
+      "box": {
+        "x": 531.0,
+        "y": 488.0,
+        "width": 51.5,
+        "height": 9.0
+      },
+      "print_layout": {
+        "font_size_pt": 11,
+        "alignment": "center",
+        "anchor_x_pt": 554.75,
+        "baseline_y_pt": 496.96630859375,
+        "usable_width_pt": 51.5
+      }
+    },
+    {
+      "id": "certifier_attended",
+      "section": "22",
+      "label": "Have attended",
+      "type": "checkbox",
+      "page": 1,
+      "printable": true,
+      "box": {
+        "x": 512.0,
+        "y": 514.5,
+        "width": 11.5,
+        "height": 11.5
+      },
+      "print_layout": {
+        "font_size_pt": 11,
+        "alignment": "center",
+        "anchor_x_pt": 513.75,
+        "baseline_y_pt": 525.083740234375,
+        "usable_width_pt": 11.5
+      }
+    },
+    {
+      "id": "certifier_not_attended",
+      "section": "22",
+      "label": "Have not attended",
+      "type": "checkbox",
+      "page": 1,
+      "printable": true,
+      "box": {
+        "x": 67.5,
+        "y": 524.5,
+        "width": 11.5,
+        "height": 11.5
+      },
+      "print_layout": {
+        "font_size_pt": 11,
+        "alignment": "center",
+        "anchor_x_pt": 72.25,
+        "baseline_y_pt": 534.583740234375,
+        "usable_width_pt": 11.5
+      }
+    },
+    {
+      "id": "death_time",
+      "section": "22",
+      "label": "Time of death",
+      "type": "time",
+      "page": 1,
+      "printable": true,
+      "box": {
+        "x": 300.0,
+        "y": 524.0,
+        "width": 51.5,
+        "height": 9.0
+      },
+      "print_layout": {
+        "font_size_pt": 11,
+        "alignment": "center",
+        "anchor_x_pt": 321.75,
+        "baseline_y_pt": 532.96630859375,
+        "usable_width_pt": 51.5
+      }
+    },
+    {
+      "id": "certifier_signature",
+      "section": "22",
+      "label": "Certifier signature",
+      "type": "signature",
+      "page": 1,
+      "printable": false,
+      "box": {
+        "x": 103.0,
+        "y": 540.5,
+        "width": 249.0,
+        "height": 12.5
+      }
+    },
+    {
+      "id": "certifier_name",
+      "section": "22",
+      "label": "Certifier name in print",
+      "type": "text",
+      "page": 1,
+      "printable": true,
+      "box": {
+        "x": 118.5,
+        "y": 556.0,
+        "width": 233.5,
+        "height": 10.0
+      },
+      "print_layout": {
+        "font_size_pt": 11,
+        "alignment": "center",
+        "anchor_x_pt": 234.25,
+        "baseline_y_pt": 564.96630859375,
+        "usable_width_pt": 233.5
+      }
+    },
+    {
+      "id": "certifier_title",
+      "section": "22",
+      "label": "Certifier title or position",
+      "type": "text",
+      "page": 1,
+      "printable": true,
+      "box": {
+        "x": 124.5,
+        "y": 569.0,
+        "width": 227.5,
+        "height": 10.0
+      },
+      "print_layout": {
+        "font_size_pt": 11,
+        "alignment": "center",
+        "anchor_x_pt": 237.25,
+        "baseline_y_pt": 577.96630859375,
+        "usable_width_pt": 227.5
+      }
+    },
+    {
+      "id": "certifier_address",
+      "section": "22",
+      "label": "Certifier address",
+      "type": "text",
+      "page": 1,
+      "printable": true,
+      "box": {
+        "x": 97.0,
+        "y": 582.0,
+        "width": 255.0,
+        "height": 10.0
+      },
+      "print_layout": {
+        "font_size_pt": 11,
+        "alignment": "center",
+        "anchor_x_pt": 223.5,
+        "baseline_y_pt": 590.96630859375,
+        "usable_width_pt": 255.0
+      }
+    },
+    {
+      "id": "certifier_address_line_2",
+      "section": "22",
+      "label": "Certifier address continuation",
+      "type": "text",
+      "page": 1,
+      "printable": true,
+      "box": {
+        "x": 64.5,
+        "y": 594.5,
+        "width": 157.5,
+        "height": 9.5
+      },
+      "print_layout": {
+        "font_size_pt": 11,
+        "alignment": "center",
+        "anchor_x_pt": 142.25,
+        "baseline_y_pt": 603.46630859375,
+        "usable_width_pt": 157.5
+      }
+    },
+    {
+      "id": "certifier_date",
+      "section": "22",
+      "label": "Certification date",
+      "type": "date",
+      "page": 1,
+      "printable": true,
+      "box": {
+        "x": 245.5,
+        "y": 594.5,
+        "width": 106.5,
+        "height": 9.0
+      },
+      "print_layout": {
+        "font_size_pt": 11,
+        "alignment": "center",
+        "anchor_x_pt": 297.75,
+        "baseline_y_pt": 603.46630859375,
+        "usable_width_pt": 106.5
+      }
+    },
+    {
+      "id": "reviewer_signature_and_name",
+      "section": "22",
+      "label": "Health officer signature over printed name",
+      "type": "signature_area",
+      "page": 1,
+      "printable": false,
+      "box": {
+        "x": 378.0,
+        "y": 549.0,
+        "width": 186.0,
+        "height": 18.5
+      }
+    },
+    {
+      "id": "review_date",
+      "section": "22",
+      "label": "Review date",
+      "type": "date",
+      "page": 1,
+      "printable": true,
+      "box": {
+        "x": 396.0,
+        "y": 584.0,
+        "width": 151.0,
+        "height": 11.0
+      },
+      "print_layout": {
+        "font_size_pt": 11,
+        "alignment": "center",
+        "anchor_x_pt": 470.5,
+        "baseline_y_pt": 593.701171875,
+        "usable_width_pt": 151.0
+      }
+    },
+    {
+      "id": "corpse_disposal",
+      "section": "23",
+      "label": "Corpse disposal",
+      "type": "text",
+      "page": 1,
+      "printable": true,
+      "box": {
+        "x": 64.0,
+        "y": 626.5,
+        "width": 147.0,
+        "height": 17.0
+      },
+      "print_layout": {
+        "font_size_pt": 11,
+        "alignment": "center",
+        "anchor_x_pt": 136.5,
+        "baseline_y_pt": 639.333740234375,
+        "usable_width_pt": 147.0
+      }
+    },
+    {
+      "id": "burial_permit_number",
+      "section": "24a",
+      "label": "Burial or cremation permit number",
+      "type": "text",
+      "page": 1,
+      "printable": true,
+      "box": {
+        "x": 257.0,
+        "y": 620.5,
+        "width": 142.0,
+        "height": 8.5
+      },
+      "print_layout": {
+        "font_size_pt": 11,
+        "alignment": "center",
+        "anchor_x_pt": 327.0,
+        "baseline_y_pt": 629.46630859375,
+        "usable_width_pt": 142.0
+      }
+    },
+    {
+      "id": "burial_permit_date",
+      "section": "24a",
+      "label": "Burial or cremation permit date issued",
+      "type": "date",
+      "page": 1,
+      "printable": true,
+      "box": {
+        "x": 268.5,
+        "y": 633.5,
+        "width": 130.5,
+        "height": 8.5
+      },
+      "print_layout": {
+        "font_size_pt": 11,
+        "alignment": "center",
+        "anchor_x_pt": 332.75,
+        "baseline_y_pt": 642.46630859375,
+        "usable_width_pt": 130.5
+      }
+    },
+    {
+      "id": "transfer_permit_number",
+      "section": "24b",
+      "label": "Transfer permit number",
+      "type": "text",
+      "page": 1,
+      "printable": true,
+      "box": {
+        "x": 439.5,
+        "y": 620.0,
+        "width": 139.5,
+        "height": 8.5
+      },
+      "print_layout": {
+        "font_size_pt": 11,
+        "alignment": "center",
+        "anchor_x_pt": 508.25,
+        "baseline_y_pt": 628.96630859375,
+        "usable_width_pt": 139.5
+      }
+    },
+    {
+      "id": "transfer_permit_date",
+      "section": "24b",
+      "label": "Transfer permit date issued",
+      "type": "date",
+      "page": 1,
+      "printable": true,
+      "box": {
+        "x": 451.5,
+        "y": 633.0,
+        "width": 128.5,
+        "height": 8.5
+      },
+      "print_layout": {
+        "font_size_pt": 11,
+        "alignment": "center",
+        "anchor_x_pt": 514.75,
+        "baseline_y_pt": 641.96630859375,
+        "usable_width_pt": 128.5
+      }
+    },
+    {
+      "id": "cemetery_name_address",
+      "section": "25",
+      "label": "Name and address of cemetery or crematory",
+      "type": "multiline",
+      "page": 1,
+      "printable": true,
+      "box": {
+        "x": 63.0,
+        "y": 655.0,
+        "width": 517.0,
+        "height": 13.5
+      },
+      "print_layout": {
+        "font_size_pt": 11,
+        "alignment": "center",
+        "anchor_x_pt": 320.5,
+        "baseline_y_pt": 667.201171875,
+        "usable_width_pt": 517.0
+      }
+    },
+    {
+      "id": "informant_signature",
+      "section": "26",
+      "label": "Informant signature",
+      "type": "signature",
+      "page": 1,
+      "printable": false,
+      "box": {
+        "x": 103.0,
+        "y": 704.0,
+        "width": 205.5,
+        "height": 10.0
+      }
+    },
+    {
+      "id": "informant_name",
+      "section": "26",
+      "label": "Informant name in print",
+      "type": "text",
+      "page": 1,
+      "printable": true,
+      "box": {
+        "x": 118.0,
+        "y": 721.0,
+        "width": 190.5,
+        "height": 9.5
+      },
+      "print_layout": {
+        "font_size_pt": 11,
+        "alignment": "center",
+        "anchor_x_pt": 212.25,
+        "baseline_y_pt": 729.96630859375,
+        "usable_width_pt": 190.5
+      }
+    },
+    {
+      "id": "informant_relationship",
+      "section": "26",
+      "label": "Relationship to deceased",
+      "type": "text",
+      "page": 1,
+      "printable": true,
+      "box": {
+        "x": 168.5,
+        "y": 737.0,
+        "width": 140.0,
+        "height": 9.5
+      },
+      "print_layout": {
+        "font_size_pt": 11,
+        "alignment": "center",
+        "anchor_x_pt": 237.5,
+        "baseline_y_pt": 745.96630859375,
+        "usable_width_pt": 140.0
+      }
+    },
+    {
+      "id": "informant_address",
+      "section": "26",
+      "label": "Informant address",
+      "type": "text",
+      "page": 1,
+      "printable": true,
+      "box": {
+        "x": 95.0,
+        "y": 753.0,
+        "width": 213.5,
+        "height": 9.5
+      },
+      "print_layout": {
+        "font_size_pt": 11,
+        "alignment": "center",
+        "anchor_x_pt": 200.75,
+        "baseline_y_pt": 761.96630859375,
+        "usable_width_pt": 213.5
+      }
+    },
+    {
+      "id": "informant_date",
+      "section": "26",
+      "label": "Informant certification date",
+      "type": "date",
+      "page": 1,
+      "printable": true,
+      "box": {
+        "x": 83.5,
+        "y": 768.5,
+        "width": 225.0,
+        "height": 9.5
+      },
+      "print_layout": {
+        "font_size_pt": 11,
+        "alignment": "center",
+        "anchor_x_pt": 195.0,
+        "baseline_y_pt": 777.46630859375,
+        "usable_width_pt": 225.0
+      }
+    },
+    {
+      "id": "preparer_signature",
+      "section": "27",
+      "label": "Preparer signature",
+      "type": "signature",
+      "page": 1,
+      "printable": false,
+      "box": {
+        "x": 371.5,
+        "y": 704.0,
+        "width": 204.0,
+        "height": 9.5
+      }
+    },
+    {
+      "id": "preparer_name",
+      "section": "27",
+      "label": "Preparer name in print",
+      "type": "text",
+      "page": 1,
+      "printable": true,
+      "box": {
+        "x": 385.0,
+        "y": 721.0,
+        "width": 190.5,
+        "height": 9.5
+      },
+      "print_layout": {
+        "font_size_pt": 11,
+        "alignment": "center",
+        "anchor_x_pt": 479.25,
+        "baseline_y_pt": 729.96630859375,
+        "usable_width_pt": 190.5
+      }
+    },
+    {
+      "id": "preparer_title",
+      "section": "27",
+      "label": "Preparer title or position",
+      "type": "text",
+      "page": 1,
+      "printable": true,
+      "box": {
+        "x": 392.5,
+        "y": 738.0,
+        "width": 183.0,
+        "height": 9.5
+      },
+      "print_layout": {
+        "font_size_pt": 11,
+        "alignment": "center",
+        "anchor_x_pt": 483.0,
+        "baseline_y_pt": 746.96630859375,
+        "usable_width_pt": 183.0
+      }
+    },
+    {
+      "id": "preparer_date",
+      "section": "27",
+      "label": "Preparation date",
+      "type": "date",
+      "page": 1,
+      "printable": true,
+      "box": {
+        "x": 353.0,
+        "y": 753.5,
+        "width": 222.5,
+        "height": 10.0
+      },
+      "print_layout": {
+        "font_size_pt": 11,
+        "alignment": "center",
+        "anchor_x_pt": 463.25,
+        "baseline_y_pt": 762.46630859375,
+        "usable_width_pt": 222.5
+      }
+    }
+  ],
+  "print_defaults": {
+    "font": "Courier New Bold",
+    "case": "uppercase",
+    "font_size_pt": 11
+  }
+}
