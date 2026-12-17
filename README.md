@@ -1,6 +1,6 @@
 # FormAlign
 
-Windows desktop app for saving death certificate drafts and printing values onto pre-printed Municipal Form No. 103.
+Windows desktop app for saving completed death certificates and printing values onto pre-printed Municipal Form No. 103.
 
 ## Development
 
@@ -17,6 +17,10 @@ The browser-only development preview is available with `npm run dev`. SQLite and
 
 The approved template is `src/assets/death-certificate.v1.json`. Its print anchors, baselines and typography are frozen. Sections 28 and 29 are excluded. Windows Courier New Bold is loaded from the workstation when generating the PDF. Print using Actual Size (100%).
 
-## Installer
+## Install on Windows
 
-Run `npm run tauri build` on Windows. Find the setup executable under `src-tauri/target/release/bundle/nsis/`. Records are stored in the app's local data folder outside the install directory. This milestone uses fictional records while backup, restore, access controls and upgrade behavior are being prepared for deployment.
+Download `FormAlign_0.8.3_x64-setup.exe` from the [latest GitHub Release](https://github.com/j-allekine/FormAlign/releases/latest) and run it on each Windows PC. The installer includes the blank certificate scan used in the preview.
+
+Each PC keeps its own records in `%LOCALAPPDATA%\com.jallekine.formalign\records.sqlite3`; records are not shared between computers. The database is outside the install folder, so reinstalling or upgrading should leave it in place. Back up that database before upgrading or moving the app.
+
+This is a pilot build. It has no in-app backup/restore, user accounts, or role controls yet. Keep using fictional records until the office has approved a backup process and has validated printed alignment on its own printer. For development, run `npm ci` and `npm run tauri dev` on Windows.

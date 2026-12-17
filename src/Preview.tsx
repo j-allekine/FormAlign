@@ -1,0 +1,114 @@
+import { useEffect, useRef, useState } from "react";
+import { ArrowLeft, Maximize2, Minus, Plus, Printer, Save, X } from "lucide-react";
+import { Button } from "./components/ui/button";
+import { page } from "./model";
+import type { Placement } from "./print";
+
+type Sheet = { lines: Placement[]; hasScan: boolean };
+type Zoom = "page" | "width" | number;
+const widthAt100 = page.width * 96 / 72;
+
+function CertificateSheet({ lines, hasScan }: Sheet) {
+  return <svg className="certificateSheet" viewBox={["0", "0", page.width, page.height].join(" ")} aria-label="Certificate placement preview" role="img">
+    {hasScan && <image href="/certificate-scan.png" width={page.width} height={page.height} />}
+    {lines.map((line) => <text key={line.id} x={line.x} y={line.baseline} fontFamily="Courier New, monospace" fontWeight="bold" fontSize={line.size}>{line.text}</text>)}
+  </svg>;
+}
+
+function PreviewIssues({ errors, hasScan }: { errors: string[]; hasScan: boolean }) {
+  return <>
+    {!hasScan && <p className="previewNote">Blank form scan unavailable. Entered values are shown on their own.</p>}
+    {errors.length > 0 && <ul className="errors">{errors.map((error) => <li key={error}>{error}</li>)}</ul>}
+  </>;
+}
+
+export function CompactPreview({ lines, hasScan, errors, onEnlarge }: Sheet & {
+  errors: string[];
+  onEnlarge: () => void;
+}) {
+  return <aside className="preview">
+    <div className="previewCard">
+      <header className="previewHeading"><h2>Print preview</h2></header>
+      <button className="previewThumbnail" aria-label="Enlarge certificate preview" onClick={onEnlarge}>
+        <div className="paper"><CertificateSheet lines={lines} hasScan={hasScan} /></div>
+      </button>
+      <div className="previewActions">
+        <Button variant="outline" className="enlargeButton" onClick={onEnlarge}><Maximize2 size={15} /> Enlarge preview</Button>
+        <PreviewIssues errors={errors} hasScan={hasScan} />
+      </div>
+    </div>
+  </aside>;
+}
+
+export function PreviewDialog({ dialog, lines, hasScan, errors, status, busy, finalReview, canSave, onSave, canExport, onExport, onPrint }: Sheet & {
+  onPrint: () => void;
+  dialog: React.RefObject<HTMLDialogElement | null>;
+  errors: string[];
+  status: string;
+  busy: boolean;
+  finalReview: boolean;
+  canSave: boolean;
+  onSave: () => void;
+  canExport: boolean;
+  onExport: () => void;
+}) {
+  const viewport = useRef<HTMLDivElement>(null);
+  const [zoom, setZoom] = useState<Zoom>("page");
+  const [available, setAvailable] = useState({ width: 0, height: 0 });
+
+  useEffect(() => {
+    const element = viewport.current;
+    if (!element) return;
+    const observer = new ResizeObserver(() => {
+      if (element.clientWidth) setAvailable({ width: element.clientWidth, height: element.clientHeight });
+    });
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
+
+  const width = Math.max(1, available.width - 36);
+  const height = Math.max(1, available.height - 36);
+  const paperWidth = zoom === "width" ? width
+    : zoom === "page" ? Math.min(width, height * page.width / page.height)
+    : widthAt100 * zoom / 100;
+  const percent = Math.round(paperWidth / widthAt100 * 100);
+
+  function zoomTo(next: Zoom) {
+    setZoom(next);
+    viewport.current?.scrollTo({ top: 0, left: 0 });
+  }
+
+  return <dialog ref={dialog} className="review" aria-labelledby="review-title"
+    onCancel={(event) => { if (busy) event.preventDefault(); }}
+    onClose={() => zoomTo("page")}>
+    <div className="reviewLayout">
+      <header className="reviewHeader">
+        <h2 id="review-title">{finalReview ? "Review & print" : "Print preview"}</h2>
+        <div className="zoomTools" role="group" aria-label="Preview zoom">
+          <Button variant={zoom === "page" ? "default" : "outline"} aria-pressed={zoom === "page"} onClick={() => zoomTo("page")}>Fit page</Button>
+          <Button variant={zoom === "width" ? "default" : "outline"} aria-pressed={zoom === "width"} onClick={() => zoomTo("width")}>Fit width</Button>
+          <Button variant="ghost" aria-label="Zoom out" disabled={percent <= 25} onClick={() => zoomTo(Math.max(25, percent - 25))}><Minus size={16} /></Button>
+          <output className="zoomPercent" aria-label="Preview zoom percentage">{percent}%</output>
+          <Button variant="ghost" aria-label="Zoom in" disabled={percent >= 250} onClick={() => zoomTo(Math.min(250, percent + 25))}><Plus size={16} /></Button>
+        </div>
+        <Button variant="ghost" aria-label="Close print preview" disabled={busy} onClick={() => dialog.current?.close()}><X size={20} /></Button>
+      </header>
+      <div className="reviewContent">
+      <div className="reviewScroll" ref={viewport}>
+        <div className="reviewCanvas">
+          <div className="paper" style={{ width: paperWidth }}><CertificateSheet lines={lines} hasScan={hasScan} /></div>
+          <PreviewIssues errors={errors} hasScan={hasScan} />
+        </div>
+      </div>
+      </div>
+      <footer className="reviewFooter">
+        <Button variant="outline" disabled={busy} onClick={() => dialog.current?.close()}><ArrowLeft size={16} /> Back to editing</Button>
+        <span role="status" className="small">{status || "For printing, use Actual Size (100%)."}</span>
+        <div className="reviewActions">
+          {finalReview && <Button variant="outline" onClick={onSave} disabled={!canSave}><Save size={16} /> Save certificate</Button>}
+          {!finalReview && <Button variant="outline" onClick={onExport} disabled={!canExport}><Printer size={16} /> Download PDF</Button>}
+        {finalReview && <Button disabled={!canExport} onClick={onPrint}><Printer size={16} /> Save &amp; print</Button>}</div>
+      </footer>
+    </div>
+  </dialog>;
+}

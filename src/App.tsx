@@ -1,22 +1,61 @@
-import { useEffect, useState } from "react";
-import { FilePlus2, FileText, Printer, Save, Search } from "lucide-react";
+import { getCurrentWindow } from "@tauri-apps/api/window";
+import { useEffect, useRef, useState } from "react";
+import { ArrowLeft, ArrowRight, FilePlus2, FolderOpen, Trash2, Printer, Search, Settings as SettingsIcon } from "lucide-react";
 import { Button } from "./components/ui/button";
-import { desktop, fields, listCertificates, loadFont, page, sample, saveCertificate, savePdf, type Certificate, type Values } from "./model";
+import { CertificateFields, type FieldGroup } from "./CertificateFields";
+import { ageLabel, deathDateLabel, recordName, recordDeathDate } from "./certificateValues";
+import { Settings } from "./Settings";
+import { CompactPreview, PreviewDialog } from "./Preview";
+import { desktop, emptyDefaults, fields, listCertificates, listDoctors, loadDefaults, loadFont, deleteCertificate, saveCertificate, savePdf, printCertificate, type Certificate, type CertificateDefaults, type Doctor, type Values } from "./model";
 import { renderCertificate, type Placement } from "./print";
 
-const sections = [
-  { label: "Registration", ids: ["header"] },
-  { label: "Personal information", ids: ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13"] },
-  { label: "Medical certificate", ids: ["19b", "19c", "19d", "20", "21a", "21b", "22"] },
-  { label: "Disposal and permits", ids: ["23", "24a", "24b", "25"] },
-  { label: "Informant and preparer", ids: ["26", "27"] },
+const sections: { label: string; description: string; groups: FieldGroup[] }[] = [
+  {
+    label: "Personal information", description: "Identity, dates, and address",
+    groups: [
+      { title: "Identity", sections: ["1", "2", "7", "8", "9", "11"] },
+      { title: "Birth and death", sections: ["3", "4", "6"] },
+      { title: "Age at death", sections: ["5"] },
+      { title: "Residence and parents", sections: ["10", "12", "13"] },
+    ],
+  },
+  {
+    label: "Medical certificate", description: "Cause of death and certification",
+    groups: [
+      { title: "Causes of death", sections: ["19b"] },
+      { title: "Maternal condition", sections: ["19c"] },
+      { title: "External cause and autopsy", sections: ["19d", "20"] },
+      { title: "Attendance", sections: ["21a", "21b"] },
+      { title: "Certification of death", sections: ["22"], doctorPicker: true },
+    ],
+  },
+  {
+    label: "Disposal and permits", description: "Disposition and permits",
+    groups: [
+      { title: "Disposition and cemetery", sections: ["23", "25"] },
+      { title: "Burial or cremation permit", sections: ["24a"] },
+      { title: "Transfer permit", sections: ["24b"] },
+    ],
+  },
+  {
+    label: "Informant and preparer", description: "People completing the form",
+    groups: [
+      { title: "Informant", sections: ["26"] },
+      { title: "Prepared by", sections: ["27"] },
+    ],
+  },
 ];
 
 export function App() {
   const [records, setRecords] = useState<Certificate[]>([]);
+  const [screen, setScreen] = useState<"home" | "editor" | "settings">("home");
+  const [defaults, setDefaults] = useState<CertificateDefaults>(emptyDefaults);
+  const [doctors, setDoctors] = useState<Doctor[]>([]);
+  const [defaultsReady, setDefaultsReady] = useState(!desktop);
+  const editing = screen === "editor";
   const [id, setId] = useState<number | null>(null);
   const [values, setValues] = useState<Values>({});
-  const [tab, setTab] = useState("Personal information");
+  const [stage, setStage] = useState(0);
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState("");
   const [busy, setBusy] = useState(false);
@@ -25,11 +64,22 @@ export function App() {
   const [lines, setLines] = useState<Placement[]>([]);
   const [previewErrors, setPreviewErrors] = useState<string[]>([]);
   const [hasScan, setHasScan] = useState(false);
+  const formScroller = useRef<HTMLDivElement>(null);
+  const review = useRef<HTMLDialogElement>(null);
+  const savedValues = useRef<Values>({});
+  const unsavedDialog = useRef<HTMLDialogElement>(null);
+  const [leaveAction, setLeaveAction] = useState<"home" | "close">("home");
+  const deleteDialog = useRef<HTMLDialogElement>(null);
+  const [deleting, setDeleting] = useState<Certificate | null>(null);
+  const [deleteError, setDeleteError] = useState("");
+  const [finalReview, setFinalReview] = useState(false);
 
   useEffect(() => {
     if (!desktop) return;
     listCertificates().then(setRecords).catch((error) => setStatus(String(error)));
     loadFont().then(setFont).catch((error) => setStatus(String(error)));
+    loadDefaults().then((saved) => { setDefaults(saved); setDefaultsReady(true); }).catch((error) => setStatus(String(error)));
+    listDoctors().then(setDoctors).catch((error) => setStatus(String(error)));
   }, []);
 
   useEffect(() => {
@@ -40,6 +90,7 @@ export function App() {
   }, []);
 
   useEffect(() => {
+    if (!editing) return;
     let active = true;
     const timeout = window.setTimeout(() => {
       renderCertificate(values, font).then((result) => {
@@ -51,14 +102,74 @@ export function App() {
       });
     }, 120);
     return () => { active = false; window.clearTimeout(timeout); };
-  }, [values, font]);
+  }, [editing, values, font]);
+
+  useEffect(() => {
+    formScroller.current?.scrollTo({ top: 0 });
+    formScroller.current?.querySelector<HTMLElement>("#stage-title")?.focus({ preventScroll: true });
+  }, [stage, editing]);
+
+  useEffect(() => {
+    if (!desktop) return;
+    let disposed = false;
+    const stop = getCurrentWindow().onCloseRequested((event) => {
+      if (!dirty && !busy) return;
+      event.preventDefault();
+      if (busy) return;
+      setLeaveAction("close");
+      if (!unsavedDialog.current?.open) unsavedDialog.current?.showModal();
+    });
+    stop.then((unlisten) => { if (disposed) unlisten(); });
+    return () => { disposed = true; void stop.then((unlisten) => unlisten()); };
+  }, [dirty, busy]);
+
+  function finishLeaving() {
+    unsavedDialog.current?.close();
+    setDirty(false);
+    if (leaveAction === "close") {
+      void getCurrentWindow().destroy();
+    } else {
+      setStatus("");
+      setScreen("home");
+    }
+  }
+
+  async function removeRecord() {
+    if (!deleting) return;
+    setBusy(true);
+    setDeleteError("");
+    try {
+      await deleteCertificate(deleting.id);
+      setRecords((items) => items.filter((record) => record.id !== deleting.id));
+      deleteDialog.current?.close();
+      setDeleting(null);
+      setStatus("Certificate deleted.");
+    } catch (error) {
+      setDeleteError(String(error));
+    } finally { setBusy(false); }
+  }
 
   function open(record?: Certificate) {
-    if (busy || (dirty && !window.confirm("Discard unsaved changes?"))) return;
+    savedValues.current = record?.values ?? { ...defaults, age_band: "auto" };
     setId(record?.id ?? null);
-    setValues(record?.values ?? {});
+    setValues(record?.values ?? { ...defaults, age_band: "auto" });
+    setStage(0);
+    setLines([]);
+    setPreviewErrors([]);
     setDirty(false);
     setStatus("");
+    setScreen("editor");
+  }
+
+  function goHome() {
+    if (dirty) {
+      setLeaveAction("home");
+      unsavedDialog.current?.showModal();
+      return;
+    }
+    setStatus("");
+    setDirty(false);
+    setScreen("home");
   }
 
   function change(key: string, value: string) {
@@ -70,22 +181,31 @@ export function App() {
           if (other.id !== key && other.section === field.section && other.type === field.type) next[other.id] = "";
         }
       }
+      const keys = new Set([...Object.keys(next), ...Object.keys(savedValues.current)]);
+      setDirty([...keys].some((key) => (next[key] ?? "") !== (savedValues.current[key] ?? "")));
       return next;
     });
-    setDirty(true);
     setStatus("");
+  }
+
+  function showPreview(final: boolean) {
+    setFinalReview(final);
+    review.current?.showModal();
   }
 
   async function save() {
     setBusy(true);
     try {
       const record = await saveCertificate(id, values);
+      savedValues.current = record.values;
       setId(record.id);
       setDirty(false);
       setRecords((items) => [record, ...items.filter((item) => item.id !== record.id)]);
-      setStatus("Draft saved.");
+      setStatus("Certificate saved.");
+      return true;
     } catch (error) {
       setStatus(String(error));
+      return false;
     } finally {
       setBusy(false);
     }
@@ -106,67 +226,136 @@ export function App() {
     }
   }
 
-  const selection = sections.find((section) => section.label === tab)!;
+  async function saveAndPrint() {
+    if (!font) return;
+    setBusy(true);
+    try {
+      const result = await renderCertificate(values, font);
+      if (result.errors.length) throw new Error(result.errors.join(" "));
+      if (!result.lines.length) throw new Error("Enter certificate information before printing.");
+      const record = await saveCertificate(id, values);
+      savedValues.current = record.values;
+      setId(record.id);
+      setDirty(false);
+      setRecords((items) => [record, ...items.filter((item) => item.id !== record.id)]);
+      setStatus("Certificate saved. Opening print dialog…");
+      await printCertificate(result.lines);
+      setStatus("Certificate saved. Print at Actual Size (100%).");
+    } catch (error) {
+      setStatus(String(error));
+    } finally { setBusy(false); }
+  }
+
+  const selection = sections[stage];
+  const lastStage = stage === sections.length - 1;
   const results = records.filter(({ values: item }) =>
-    [item.first_name, item.last_name, item.registry_number, item.death_date].filter(Boolean).join(" ").toLowerCase().includes(query.toLowerCase()));
+    [item.first_name, item.middle_name, item.last_name, deathDateLabel(item)]
+      .filter(Boolean).join(" ").toLowerCase().includes(query.trim().toLowerCase()));
   const title = [values.first_name, values.last_name].filter(Boolean).join(" ") || "New certificate";
 
   return <div className="app">
-    <header className="top">
-      <div className="brand"><span className="logo"><FileText size={20} /></span>FormAlign</div>
-      <span className="edition">Death certificate</span>
-    </header>
-    <div className="workspace">
-      <aside className="sidebar">
-        <div className="sidebarTitle"><h2>Records</h2><span>{records.length}</span></div>
-        <Button onClick={() => open()}><FilePlus2 size={16} /> New certificate</Button>
-        <label className="search"><Search size={16} /><input aria-label="Search records" placeholder="Search records" value={query} onChange={(event) => setQuery(event.target.value)} /></label>
-        <div className="recordList">
-          {results.map((record) => <button key={record.id} className={id === record.id ? "record selected" : "record"} onClick={() => open(record)}>
-            <strong>{[record.values.first_name, record.values.last_name].filter(Boolean).join(" ") || "Untitled certificate"}</strong>
-            <span>{record.values.registry_number || record.values.death_date || "Draft"}</span>
-          </button>)}
-          {!results.length && <p className="small">{records.length ? "No matching records." : "Saved records will appear here."}</p>}
+    {screen === "settings" ? <Settings defaults={defaults} doctors={doctors} onDefaults={setDefaults} onDoctors={setDoctors} onBack={goHome} />
+      : !editing ? <main className="home">
+      <header className="homeHeader">
+        <div className="titleRow">
+          <h1>Certificates</h1>
+          <div className="homeActions"><Button disabled={!defaultsReady} onClick={() => open()}><FilePlus2 size={16} /> New certificate</Button><Button variant="outline" aria-label="Settings" disabled={!defaultsReady} onClick={() => setScreen("settings")}><SettingsIcon size={16} /></Button></div>
         </div>
-      </aside>
-      <main className="editor">
-        <div className="editorTitle"><div><p className="small">{id ? "Saved certificate" : "Certificate editor"}</p><h1>{title}</h1></div>
-          <Button variant="outline" disabled={busy || !desktop || !dirty} onClick={save}><Save size={16} /> Save draft</Button>
-        </div>
-        {!desktop && <p className="notice">Browser preview. Open FormAlign for SQLite storage and PDF export.</p>}
-        <nav className="tabs" aria-label="Certificate sections">
-          {sections.map((section) => <button key={section.label} aria-pressed={tab === section.label} onClick={() => setTab(section.label)}>{section.label}</button>)}
-        </nav>
-        <section className="fields">
-          <h2>{selection.label}</h2>
-          <fieldset disabled={busy} className="fieldsGrid">
-            {fields.filter((field) => selection.ids.includes(field.section)).map((field) => {
-              const mark = ["mark", "checkbox"].includes(field.type);
-              return <label className={mark ? "field choice" : "field"} key={field.id}>
-                {mark ? <><input type="checkbox" checked={values[field.id] === "X"} onChange={(event) => change(field.id, event.target.checked ? "X" : "")} />{field.label}</>
-                : <>{field.label}{field.type === "multiline"
-                  ? <textarea rows={2} maxLength={1000} value={values[field.id] ?? ""} onChange={(event) => change(field.id, event.target.value)} />
-                  : <input maxLength={1000} value={values[field.id] ?? ""} onChange={(event) => change(field.id, event.target.value)} />}</>}
-              </label>;
+        <label className="search">
+          <Search size={17} aria-hidden="true" />
+          <input aria-label="Search records" placeholder="Search by name or date of death" value={query} onChange={(event) => setQuery(event.target.value)} />
+        </label>
+        {status && <p className="small" role="status">{status}</p>}
+      </header>
+      <div className={records.length ? "recordsScroll" : "recordsScroll emptyTable"}>
+        <table className="records">
+          <thead><tr><th>Name</th><th>Age</th><th>Date of death</th><th>Actions</th></tr></thead>
+          <tbody>
+            {results.map((record) => {
+              const name = recordName(record.values);
+              return <tr key={record.id}>
+                <td className="recordName">{name}</td>
+                <td>{ageLabel(record.values)}</td>
+                <td>{recordDeathDate(record.values)}</td>
+                <td><div className="recordActions">
+                  <Button className="iconAction" variant="ghost" title={"Open " + name} aria-label={"Open " + name} onClick={() => open(record)}><FolderOpen size={17} /></Button>
+                  <Button className="iconAction deleteAction" variant="ghost" title={"Delete " + name} aria-label={"Delete " + name} onClick={() => { setDeleting(record); setDeleteError(""); deleteDialog.current?.showModal(); }}><Trash2 size={17} /></Button>
+                </div></td>
+              </tr>;
             })}
-          </fieldset>
-        </section>
-        <div className="footer"><Button variant="ghost" disabled={busy} onClick={() => {
-          if (dirty && !window.confirm("Replace unsaved changes with fictional sample data?")) return;
-          setId(null); setValues(sample); setDirty(true); setStatus("");
-        }}>Load fictional sample</Button><span role="status" className="small">{status}</span></div>
-      </main>
-      <aside className="preview">
-        <div className="previewTitle"><h2>Print preview</h2><span className="small">Front page</span></div>
-        <div className="sheet">
-          <svg viewBox={["0", "0", page.width, page.height].join(" ")} aria-label="Certificate placement preview" role="img">
-            {hasScan && <image href="/certificate-scan.png" width={page.width} height={page.height} />}
-            {lines.map((line) => <text key={line.id} x={line.x} y={line.baseline} fontFamily="Courier New, monospace" fontWeight="bold" fontSize={line.size}>{line.text}</text>)}
-          </svg>
+            {!results.length && <tr><td colSpan={4} className="empty">{query.trim() ? "No certificates match your search" : "No certificates saved yet."} {query.trim() && <Button variant="ghost" onClick={() => setQuery("")}>Clear search</Button>}</td></tr>}
+          </tbody>
+        </table>
+      </div><p className="small recordCount">{results.length} of {records.length} certificates</p>
+    </main> : <main className="editor">
+      <header className="editorHeader">
+        <div className="titleRow">
+          <div className="editorTitle">
+            <Button variant="ghost" disabled={busy} onClick={goHome}><ArrowLeft size={16} /> Certificates</Button>
+            <h1>{title}</h1>
+          </div>
         </div>
-        {previewErrors.length > 0 && <ul className="errors">{previewErrors.map((error) => <li key={error}>{error}</li>)}</ul>}
-        <Button onClick={exportPdf} disabled={!desktop || !font || busy || !lines.length || !!previewErrors.length}><Printer size={16} /> Save print PDF</Button>
-      </aside>
-    </div>
+        <nav className="stepper" aria-label="Certificate stages">
+          <span className="currentStageMarker" aria-hidden="true"
+            style={{ left: ((stage + 0.5) / sections.length * 100) + "%" }} />
+          <ol className="stages">
+            {sections.map((section, index) => <li key={section.label}>
+              <button type="button" aria-current={index === stage ? "step" : undefined} disabled={busy} onClick={() => setStage(index)}>
+                <span className="stageNumber">{index + 1}</span>
+                <strong>{section.label}</strong>
+              </button>
+            </li>)}
+          </ol>
+        </nav>
+      </header>
+
+      <div className="editorBody">
+        <div className="formColumn" ref={formScroller}>
+          <section className="fields stageForm" aria-labelledby="stage-title">
+            <header className="formHeading">
+              <h2 id="stage-title" tabIndex={-1}>{selection.label}</h2>
+              <p className="small">{selection.description}</p>
+            </header>
+            <div className="stageFields">
+              <CertificateFields groups={selection.groups} doctors={doctors} values={values} disabled={busy} onChange={change} />
+              <div className="formActions">
+                <Button className="stageNext" disabled={busy} onClick={() => lastStage ? showPreview(true) : setStage(stage + 1)}>
+                  {lastStage ? <><Printer size={16} /> Review certificate</> : <>Next <ArrowRight size={16} /></>}
+                </Button>
+                <Button className="stageBack" variant="outline" disabled={busy || stage === 0} onClick={() => setStage(stage - 1)}>
+                  <ArrowLeft size={16} /> Back
+                </Button>
+              </div>
+            </div>
+          </section>
+        </div>
+        <CompactPreview lines={lines} hasScan={hasScan} errors={previewErrors} onEnlarge={() => showPreview(false)} />
+      </div>
+
+      <PreviewDialog dialog={review} lines={lines} hasScan={hasScan} errors={previewErrors} status={status} busy={busy}
+        onPrint={saveAndPrint} finalReview={finalReview} canSave={desktop && dirty && !busy} onSave={save}
+        canExport={desktop && Boolean(font) && !busy && lines.length > 0 } onExport={exportPdf} />
+    </main>}
+    <dialog ref={unsavedDialog} className="confirmationDialog" aria-labelledby="unsaved-title"
+      onCancel={(event) => { if (busy) event.preventDefault(); }}>
+      <h2 id="unsaved-title">Save your changes?</h2>
+      <p>You have unsaved changes to this certificate.</p>
+      <p role="status" className="small">{status}</p>
+      <div className="confirmationActions">
+        <Button variant="outline" disabled={busy} onClick={() => unsavedDialog.current?.close()}>Keep editing</Button>
+        <Button variant="ghost" disabled={busy} onClick={finishLeaving}>Discard changes</Button>
+        <Button disabled={busy || !desktop} onClick={async () => { if (await save()) finishLeaving(); }}>Save changes</Button>
+      </div>
+    </dialog>
+    <dialog ref={deleteDialog} className="confirmationDialog" aria-labelledby="delete-title"
+      onCancel={(event) => { if (busy) event.preventDefault(); }}>
+      <h2 id="delete-title">Delete certificate?</h2>
+      <p>{deleting ? recordName(deleting.values) : ""} will be removed from the records list.</p>
+      {deleteError && <p role="alert" className="small">{deleteError}</p>}
+      <div className="confirmationActions">
+        <Button variant="outline" disabled={busy} onClick={() => deleteDialog.current?.close()}>Cancel</Button>
+        <Button disabled={busy || !desktop} onClick={removeRecord}>Delete certificate</Button>
+      </div>
+    </dialog>
   </div>;
 }

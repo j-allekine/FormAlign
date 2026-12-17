@@ -4,6 +4,10 @@ import source from "./assets/death-certificate.v1.json";
 
 const valuesSchema = z.record(z.string(), z.string().max(1000));
 export type Values = z.infer<typeof valuesSchema>;
+
+function trimFields<T extends object>(fields: T): T {
+  return Object.fromEntries(Object.entries(fields).map(([key, value]) => [key, typeof value === "string" ? value.trim() : value])) as T;
+}
 export interface Certificate {
   id: number;
   values: Values;
@@ -35,7 +39,7 @@ export const desktop = isTauri();
 export const templateVersion = "death-certificate-front-v1";
 
 export const sample: Values = {
-  province: "Sample Province", city_municipality: "Sample Municipality", registry_number: "TEST-001",
+  province: "Sample Province", city_municipality: "Sample Municipality",
   first_name: "Sample", middle_name: "Mendoza", last_name: "Person", sex: "Male",
   death_date: "16 December 2026", birth_day: "12", birth_month: "March", birth_year: "1984",
   age_years: "42", death_place: "Sample District Hospital, Barangay One, Sample Town",
@@ -52,7 +56,7 @@ export function listCertificates() {
 }
 
 export function saveCertificate(id: number | null, values: Values) {
-  return invoke<Certificate>("save_certificate", { id, values: valuesSchema.parse(values), templateVersion });
+  return invoke<Certificate>("save_certificate", { id, values: valuesSchema.parse(trimFields(values)), templateVersion });
 }
 
 export function loadFont() {
@@ -61,4 +65,49 @@ export function loadFont() {
 
 export function savePdf(bytes: Uint8Array) {
   return invoke<boolean>("save_pdf", { bytes: Array.from(bytes) });
+}
+
+export interface CertificateDefaults {
+  province: string;
+  city_municipality: string;
+  death_place: string;
+  preparer_name: string;
+  preparer_title: string;
+}
+
+export interface Doctor {
+  id: number;
+  name: string;
+}
+
+export const emptyDefaults: CertificateDefaults = {
+  province: "", city_municipality: "", death_place: "", preparer_name: "", preparer_title: "",
+};
+
+export function loadDefaults() {
+  return invoke<CertificateDefaults>("load_defaults");
+}
+
+export function saveDefaults(defaults: CertificateDefaults) {
+  return invoke<CertificateDefaults>("save_defaults", { defaults: trimFields(defaults) });
+}
+
+export function listDoctors() {
+  return invoke<Doctor[]>("list_doctors");
+}
+
+export function saveDoctor(id: number | null, name: string) {
+  return invoke<Doctor>("save_doctor", { id, name: name.trim() });
+}
+
+export function deleteDoctor(id: number) {
+  return invoke<void>("delete_doctor", { id });
+}
+
+export function printCertificate(lines: import("./print").Placement[]) {
+  return invoke<void>("open_print_window", { lines });
+}
+
+export function deleteCertificate(id: number) {
+  return invoke<void>("delete_certificate", { id });
 }

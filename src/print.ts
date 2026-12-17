@@ -1,6 +1,7 @@
 import fontkit from "@pdf-lib/fontkit";
 import { PDFDocument, StandardFonts, PrintScaling, type PDFFont } from "pdf-lib";
 import { fields, page, type Values } from "./model";
+import { printValues } from "./certificateValues";
 
 export interface Placement {
   id: string;
@@ -66,7 +67,7 @@ export async function renderCertificate(values: Values, fontBytes?: Uint8Array) 
   const font = fontBytes
     ? await document.embedFont(fontBytes, { subset: true })
     : await document.embedFont(StandardFonts.CourierBold);
-  const layout = placements(values, font);
+  const layout = placements(printValues(values), font);
   const sheet = document.addPage([page.width, page.height]);
   document.catalog.getOrCreateViewerPreferences().setPrintScaling(PrintScaling.None);
   for (const line of layout.lines) {
