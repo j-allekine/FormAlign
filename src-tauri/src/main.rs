@@ -2,7 +2,7 @@
 
 use rusqlite::{params, Connection, OptionalExtension, TransactionBehavior};
 use serde::{Deserialize, Serialize};
-use std::{collections::BTreeMap, fs, path::PathBuf, time::Duration};
+use std::{collections::BTreeMap, fs, path::{Path, PathBuf}, time::Duration};
 use tauri::{Manager, State};
 use tauri_plugin_dialog::DialogExt;
 
@@ -19,7 +19,7 @@ struct Certificate {
     updated_at: String,
 }
 
-fn connect(path: &PathBuf) -> rusqlite::Result<Connection> {
+fn connect(path: &Path) -> rusqlite::Result<Connection> {
     let connection = Connection::open(path)?;
     connection.busy_timeout(Duration::from_secs(5))?;
     Ok(connection)
@@ -31,6 +31,173 @@ fn read_certificate(row: &rusqlite::Row<'_>) -> rusqlite::Result<Certificate> {
         rusqlite::Error::FromSqlConversionFailure(1, rusqlite::types::Type::Text, Box::new(error))
     })?;
     Ok(Certificate { id: row.get(0)?, values, updated_at: row.get(2)? })
+}
+
+fn valid_iso_date(value: &str) -> bool {
+    let bytes = value.as_bytes();
+    if bytes.len() != 10 || bytes[4] != b'-' || bytes[7] != b'-'
+        || !bytes.iter().enumerate().all(|(index, byte)| index == 4 || index == 7 || byte.is_ascii_digit())
+    {
+        return false;
+    }
+    let Ok(year) = value[0..4].parse::<u32>() else { return false; };
+    let Ok(month) = value[5..7].parse::<u32>() else { return false; };
+    let Ok(day) = value[8..10].parse::<u32>() else { return false; };
+    let leap = year % 4 == 0 && (year % 100 != 0 || year % 400 == 0);
+    let days = match month {
+        1 | 3 | 5 | 7 | 8 | 10 | 12 => 31,
+        4 | 6 | 9 | 11 => 30,
+        2 if leap => 29,
+        2 => 28,
+        _ => return false,
+    };
+    year > 0 && day > 0 && day <= days
+}
+
+fn validate_certificate_values(values: &Values, template_version: &str) -> CommandResult<()> {
+    if template_version != "death-certificate-front-v1"
+        || values.len() > 96
+        || values.values().any(|value| value.chars().count() > 1000)
+    {
+        return Err("Invalid certificate data.".into());
+    }
+    for (key, value) in values {
+        if (key == "birth_date" || key.starts_with("date_"))
+            && !value.trim().is_empty()
+            && !valid_iso_date(value.trim())
+        {
+            return Err("Dates must use a real calendar date.".into());
+        }
+    }
+    if let Some(time) = values.get("time_death_time").filter(|value| !value.trim().is_empty()) {
+        let bytes = time.as_bytes();
+        if bytes.len() != 5 || bytes[2] != b':'
+            || !bytes.iter().enumerate().all(|(index, byte)| index == 2 || byte.is_ascii_digit())
+            || time[0..2].parse::<u32>().map_or(true, |hour| hour > 23)
+            || time[3..5].parse::<u32>().map_or(true, |minute| minute > 59)
+        {
+            return Err("Time of death must be a valid time.".into());
+        }
+    }
+    if values.get("age_band").is_some_and(|band| !["auto", "years", "months", "hours", "recorded"].contains(&band.as_str())) {
+        return Err("Choose a valid age entry method.".into());
+    }
+    let ranges = [
+        ("age_years", 999), ("age_months", 11), ("age_days", 31),
+        ("age_hours", 23), ("age_minutes_seconds", 59),
+    ];
+    for (key, maximum) in ranges {
+        if let Some(value) = values.get(key).filter(|value| !value.trim().is_empty()) {
+            if !value.bytes().all(|byte| byte.is_ascii_digit())
+                || value.parse::<u32>().map_or(true, |number| number > maximum)
+            {
+                return Err("Age values must be whole numbers within their allowed ranges.".into());
+            }
+        }
+    }
+    if values.get("age_subhour_unit").is_some_and(|unit| !unit.is_empty() && unit != "M" && unit != "S") {
+        return Err("Age sub-hour unit must be minutes or seconds.".into());
+    }
+    if let (Some(birth), Some(death)) = (values.get("birth_date"), values.get("date_death_date")) {
+        if valid_iso_date(birth) && valid_iso_date(death) && birth > death {
+            return Err("Date of birth cannot be after date of death.".into());
+        }
+    }
+    Ok(())
+}
+
+fn initialize_database(path: &Path) -> rusqlite::Result<()> {
+    let mut connection = connect(path)?;
+    let migration = connection.transaction_with_behavior(TransactionBehavior::Immediate)?;
+    migration.execute_batch(
+        "CREATE TABLE IF NOT EXISTS certificates (
+            id INTEGER PRIMARY KEY,
+            template_version TEXT NOT NULL,
+            record_json TEXT NOT NULL,
+            updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+        );
+        CREATE TABLE IF NOT EXISTS certificate_defaults (
+            id INTEGER PRIMARY KEY CHECK (id = 1),
+            province TEXT NOT NULL DEFAULT '',
+            city_municipality TEXT NOT NULL DEFAULT '',
+            death_place TEXT NOT NULL DEFAULT '',
+            preparer_name TEXT NOT NULL DEFAULT '',
+            preparer_title TEXT NOT NULL DEFAULT '',
+            certifier_title TEXT NOT NULL DEFAULT 'Attending Physician'
+        );
+        INSERT OR IGNORE INTO certificate_defaults (id) VALUES (1);
+        CREATE TABLE IF NOT EXISTS doctors (
+            id INTEGER PRIMARY KEY,
+            name TEXT NOT NULL,
+            title TEXT NOT NULL
+        );"
+    )?;
+    let has_preparer_title: bool = migration.query_row(
+        "SELECT EXISTS(SELECT 1 FROM pragma_table_info('certificate_defaults') WHERE name = 'preparer_title')",
+        [], |row| row.get(0),
+    )?;
+    if !has_preparer_title {
+        migration.execute_batch("ALTER TABLE certificate_defaults ADD COLUMN preparer_title TEXT NOT NULL DEFAULT '';")?;
+    }
+    let has_certifier_title: bool = migration.query_row(
+        "SELECT EXISTS(SELECT 1 FROM pragma_table_info('certificate_defaults') WHERE name = 'certifier_title')",
+        [], |row| row.get(0),
+    )?;
+    if !has_certifier_title {
+        migration.execute_batch("ALTER TABLE certificate_defaults ADD COLUMN certifier_title TEXT NOT NULL DEFAULT 'Attending Physician';")?;
+    }
+    let has_deleted_at: bool = migration.query_row(
+        "SELECT EXISTS(SELECT 1 FROM pragma_table_info('certificates') WHERE name = 'deleted_at')",
+        [], |row| row.get(0),
+    )?;
+    if !has_deleted_at {
+        migration.execute_batch("ALTER TABLE certificates ADD COLUMN deleted_at TEXT;")?;
+    }
+    migration.commit()
+}
+
+fn persist_certificate(
+    connection: &mut Connection,
+    id: Option<i64>,
+    values: Values,
+    template_version: String,
+) -> CommandResult<Certificate> {
+    validate_certificate_values(&values, &template_version)?;
+    let json = serde_json::to_string(&values).map_err(|error| error.to_string())?;
+    let transaction = connection.transaction().map_err(|error| error.to_string())?;
+    let record_id = match id {
+        Some(record_id) => {
+            let updated = transaction.execute(
+                "UPDATE certificates SET record_json = ?1, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
+                 WHERE id = ?2 AND template_version = ?3 AND deleted_at IS NULL",
+                params![json, record_id, template_version],
+            ).map_err(|error| error.to_string())?;
+            if updated == 0 { return Err("The saved certificate could not be found.".into()); }
+            record_id
+        }
+        None => {
+            transaction.execute(
+                "INSERT INTO certificates (record_json, template_version) VALUES (?1, ?2)",
+                params![json, template_version],
+            ).map_err(|error| error.to_string())?;
+            transaction.last_insert_rowid()
+        }
+    };
+    let record = transaction.query_row(
+        "SELECT id, record_json, updated_at FROM certificates WHERE id = ?1",
+        [record_id], read_certificate,
+    ).optional().map_err(|error| error.to_string())?
+        .ok_or_else(|| "The saved certificate could not be found.".to_owned())?;
+    transaction.commit().map_err(|error| error.to_string())?;
+    Ok(record)
+}
+
+fn soft_delete_certificate(connection: &Connection, id: i64) -> rusqlite::Result<()> {
+    connection.execute(
+        "UPDATE certificates SET deleted_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id = ?1 AND deleted_at IS NULL",
+        [id],
+    )?;
+    Ok(())
 }
 
 #[tauri::command]
@@ -50,54 +217,15 @@ fn save_certificate(
     template_version: String,
     database: State<'_, Database>,
 ) -> CommandResult<Certificate> {
-    if template_version != "death-certificate-front-v1"
-        || values.len() > 96
-        || values.values().any(|value| value.chars().count() > 1000)
-    {
-        return Err("Invalid certificate data.".into());
-    }
-    let json = serde_json::to_string(&values).map_err(|error| error.to_string())?;
     let mut connection = connect(&database.0).map_err(|error| error.to_string())?;
-    let transaction = connection.transaction().map_err(|error| error.to_string())?;
-    let record_id = match id {
-        Some(record_id) => {
-            let updated = transaction.execute(
-                "UPDATE certificates SET record_json = ?1, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
-                 WHERE id = ?2 AND template_version = ?3 AND deleted_at IS NULL",
-                params![json, record_id, template_version],
-            ).map_err(|error| error.to_string())?;
-            if updated == 0 {
-                return Err("The saved certificate could not be found.".into());
-            }
-            record_id
-        }
-        None => {
-            transaction.execute(
-                "INSERT INTO certificates (record_json, template_version) VALUES (?1, ?2)",
-                params![json, template_version],
-            ).map_err(|error| error.to_string())?;
-            transaction.last_insert_rowid()
-        }
-    };
-    let record = transaction.query_row(
-        "SELECT id, record_json, updated_at FROM certificates WHERE id = ?1",
-        [record_id],
-        read_certificate,
-    ).optional().map_err(|error| error.to_string())?
-        .ok_or_else(|| "The saved certificate could not be found.".to_owned())?;
-    transaction.commit().map_err(|error| error.to_string())?;
-    Ok(record)
+    persist_certificate(&mut connection, id, values, template_version)
 }
 
 
 #[tauri::command]
 fn delete_certificate(id: i64, database: State<'_, Database>) -> CommandResult<()> {
     let connection = connect(&database.0).map_err(|error| error.to_string())?;
-    connection.execute(
-        "UPDATE certificates SET deleted_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id = ?1 AND deleted_at IS NULL",
-        [id],
-    ).map_err(|error| error.to_string())?;
-    Ok(())
+    soft_delete_certificate(&connection, id).map_err(|error| error.to_string())
 }
 
 #[derive(Deserialize, Serialize)]
@@ -107,6 +235,7 @@ struct CertificateDefaults {
     death_place: String,
     preparer_name: String,
     preparer_title: String,
+    certifier_title: String,
 }
 
 #[derive(Serialize)]
@@ -123,7 +252,7 @@ fn read_doctor(row: &rusqlite::Row<'_>) -> rusqlite::Result<Doctor> {
 fn load_defaults(database: State<'_, Database>) -> CommandResult<CertificateDefaults> {
     let connection = connect(&database.0).map_err(|error| error.to_string())?;
     connection.query_row(
-        "SELECT province, city_municipality, death_place, preparer_name, preparer_title FROM certificate_defaults WHERE id = 1",
+        "SELECT province, city_municipality, death_place, preparer_name, preparer_title, certifier_title FROM certificate_defaults WHERE id = 1",
         [],
         |row| Ok(CertificateDefaults {
             province: row.get(0)?,
@@ -131,6 +260,7 @@ fn load_defaults(database: State<'_, Database>) -> CommandResult<CertificateDefa
             death_place: row.get(2)?,
             preparer_name: row.get(3)?,
             preparer_title: row.get(4)?,
+            certifier_title: row.get(5)?,
         }),
     ).map_err(|error| error.to_string())
 }
@@ -143,16 +273,17 @@ fn save_defaults(defaults: CertificateDefaults, database: State<'_, Database>) -
         death_place: defaults.death_place.trim().to_owned(),
         preparer_name: defaults.preparer_name.trim().to_owned(),
         preparer_title: defaults.preparer_title.trim().to_owned(),
+        certifier_title: defaults.certifier_title.trim().to_owned(),
     };
-    let values = [&defaults.province, &defaults.city_municipality, &defaults.death_place, &defaults.preparer_name, &defaults.preparer_title];
+    let values = [&defaults.province, &defaults.city_municipality, &defaults.death_place, &defaults.preparer_name, &defaults.preparer_title, &defaults.certifier_title];
     if values.iter().any(|value| value.chars().count() > 1000) {
         return Err("A certificate default is too long.".into());
     }
     let connection = connect(&database.0).map_err(|error| error.to_string())?;
     connection.execute(
         "UPDATE certificate_defaults SET province = ?1, city_municipality = ?2,
-            death_place = ?3, preparer_name = ?4, preparer_title = ?5 WHERE id = 1",
-        params![defaults.province, defaults.city_municipality, defaults.death_place, defaults.preparer_name, defaults.preparer_title],
+            death_place = ?3, preparer_name = ?4, preparer_title = ?5, certifier_title = ?6 WHERE id = 1",
+        params![defaults.province, defaults.city_municipality, defaults.death_place, defaults.preparer_name, defaults.preparer_title, defaults.certifier_title],
     ).map_err(|error| error.to_string())?;
     Ok(defaults)
 }
@@ -255,46 +386,7 @@ fn main() {
             let directory = app.path().app_local_data_dir()?;
             fs::create_dir_all(&directory)?;
             let database = directory.join("records.sqlite3");
-            let mut connection = connect(&database)?;
-            let migration = connection.transaction_with_behavior(TransactionBehavior::Immediate)?;
-            migration.execute_batch(
-                "CREATE TABLE IF NOT EXISTS certificates (
-                    id INTEGER PRIMARY KEY,
-                    template_version TEXT NOT NULL,
-                    record_json TEXT NOT NULL,
-                    updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
-                );
-                CREATE TABLE IF NOT EXISTS certificate_defaults (
-                    id INTEGER PRIMARY KEY CHECK (id = 1),
-                    province TEXT NOT NULL DEFAULT '',
-                    city_municipality TEXT NOT NULL DEFAULT '',
-                    death_place TEXT NOT NULL DEFAULT '',
-                    preparer_name TEXT NOT NULL DEFAULT '',
-                    preparer_title TEXT NOT NULL DEFAULT ''
-                );
-                INSERT OR IGNORE INTO certificate_defaults (id) VALUES (1);
-                CREATE TABLE IF NOT EXISTS doctors (
-                    id INTEGER PRIMARY KEY,
-                    name TEXT NOT NULL,
-                    title TEXT NOT NULL
-                );"
-            )?;
-            let has_preparer_title: bool = migration.query_row(
-                "SELECT EXISTS(SELECT 1 FROM pragma_table_info('certificate_defaults') WHERE name = 'preparer_title')",
-                [],
-                |row| row.get(0),
-            )?;
-            if !has_preparer_title {
-                migration.execute_batch("ALTER TABLE certificate_defaults ADD COLUMN preparer_title TEXT NOT NULL DEFAULT '';")?;
-            }
-            let has_deleted_at: bool = migration.query_row(
-                "SELECT EXISTS(SELECT 1 FROM pragma_table_info('certificates') WHERE name = 'deleted_at')",
-                [], |row| row.get(0),
-            )?;
-            if !has_deleted_at {
-                migration.execute_batch("ALTER TABLE certificates ADD COLUMN deleted_at TEXT;")?;
-            }
-            migration.commit()?;
+            initialize_database(&database)?;
             app.manage(Database(database));
             Ok(())
         })
@@ -304,4 +396,105 @@ fn main() {
         ])
         .run(tauri::generate_context!())
         .expect("FormAlign failed to start");
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::time::{SystemTime, UNIX_EPOCH};
+
+    fn temporary_database() -> PathBuf {
+        let nonce = SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_nanos();
+        std::env::temp_dir().join(format!("formalign-test-{}-{nonce}.sqlite3", std::process::id()))
+    }
+
+    #[test]
+    fn date_and_time_validation_rejects_impossible_values() {
+        assert!(valid_iso_date("2000-02-29"));
+        assert!(valid_iso_date("2024-04-30"));
+        assert!(!valid_iso_date("1900-02-29"));
+        assert!(!valid_iso_date("2026-04-31"));
+        assert!(!valid_iso_date("0000-01-01"));
+
+        let values = BTreeMap::from([
+            ("date_death_date".to_owned(), "2026-02-30".to_owned()),
+            ("time_death_time".to_owned(), "24:00".to_owned()),
+        ]);
+        assert!(validate_certificate_values(&values, "death-certificate-front-v1").is_err());
+        let values = BTreeMap::from([
+            ("birth_date".to_owned(), "2026-12-17".to_owned()),
+            ("date_death_date".to_owned(), "2026-12-16".to_owned()),
+        ]);
+        assert!(validate_certificate_values(&values, "death-certificate-front-v1").is_err());
+        let values = BTreeMap::from([("age_band".to_owned(), "unknown".to_owned())]);
+        assert!(validate_certificate_values(&values, "death-certificate-front-v1").is_err());
+    }
+
+    #[test]
+    fn upgrade_migrations_preserve_existing_records_and_defaults() {
+        let path = temporary_database();
+        {
+            let connection = Connection::open(&path).unwrap();
+            connection.execute_batch(
+                "CREATE TABLE certificates (
+                    id INTEGER PRIMARY KEY, template_version TEXT NOT NULL, record_json TEXT NOT NULL,
+                    updated_at TEXT NOT NULL DEFAULT '2026-01-01T00:00:00.000Z'
+                );
+                INSERT INTO certificates (id, template_version, record_json) VALUES (7, 'death-certificate-front-v1', '{\"first_name\":\"Saved\"}');
+                CREATE TABLE certificate_defaults (
+                    id INTEGER PRIMARY KEY CHECK (id = 1), province TEXT NOT NULL DEFAULT '',
+                    city_municipality TEXT NOT NULL DEFAULT '', death_place TEXT NOT NULL DEFAULT '',
+                    preparer_name TEXT NOT NULL DEFAULT ''
+                );
+                INSERT INTO certificate_defaults (id, province, city_municipality) VALUES (1, 'Existing Province', 'Existing City');
+                CREATE TABLE doctors (id INTEGER PRIMARY KEY, name TEXT NOT NULL, title TEXT NOT NULL);
+                INSERT INTO doctors (id, name, title) VALUES (3, 'Existing Doctor', '');"
+            ).unwrap();
+        }
+
+        initialize_database(&path).unwrap();
+        initialize_database(&path).unwrap();
+        let connection = Connection::open(&path).unwrap();
+        let record: (String, Option<String>) = connection.query_row(
+            "SELECT record_json, deleted_at FROM certificates WHERE id = 7", [],
+            |row| Ok((row.get(0)?, row.get(1)?)),
+        ).unwrap();
+        assert_eq!(record, ("{\"first_name\":\"Saved\"}".into(), None));
+        let defaults: (String, String, String, String) = connection.query_row(
+            "SELECT province, city_municipality, preparer_title, certifier_title FROM certificate_defaults WHERE id = 1",
+            [], |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?, row.get(3)?)),
+        ).unwrap();
+        assert_eq!(defaults, ("Existing Province".into(), "Existing City".into(), "".into(), "Attending Physician".into()));
+        let doctor: String = connection.query_row("SELECT name FROM doctors WHERE id = 3", [], |row| row.get(0)).unwrap();
+        assert_eq!(doctor, "Existing Doctor");
+        drop(connection);
+        fs::remove_file(path).unwrap();
+    }
+
+    #[test]
+    fn certificate_save_update_and_soft_delete_round_trip() {
+        let path = temporary_database();
+        initialize_database(&path).unwrap();
+        let mut connection = Connection::open(&path).unwrap();
+        let invalid = BTreeMap::from([("date_death_date".to_owned(), "2026-02-30".to_owned())]);
+        assert!(persist_certificate(&mut connection, None, invalid, "death-certificate-front-v1".into()).is_err());
+
+        let initial = BTreeMap::from([
+            ("first_name".to_owned(), "Alex".to_owned()),
+            ("date_death_date".to_owned(), "2024-02-29".to_owned()),
+        ]);
+        let saved = persist_certificate(&mut connection, None, initial, "death-certificate-front-v1".into()).unwrap();
+        let updated_values = BTreeMap::from([("first_name".to_owned(), "Alex Updated".to_owned())]);
+        let updated = persist_certificate(&mut connection, Some(saved.id), updated_values, "death-certificate-front-v1".into()).unwrap();
+        assert_eq!(updated.id, saved.id);
+        assert_eq!(updated.values.get("first_name").map(String::as_str), Some("Alex Updated"));
+
+        soft_delete_certificate(&connection, saved.id).unwrap();
+        let active_count: i64 = connection.query_row("SELECT COUNT(*) FROM certificates WHERE deleted_at IS NULL", [], |row| row.get(0)).unwrap();
+        let retained_count: i64 = connection.query_row("SELECT COUNT(*) FROM certificates WHERE deleted_at IS NOT NULL", [], |row| row.get(0)).unwrap();
+        assert_eq!(active_count, 0);
+        assert_eq!(retained_count, 1);
+        drop(connection);
+        fs::remove_file(path).unwrap();
+    }
 }

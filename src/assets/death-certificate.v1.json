@@ -212,17 +212,17 @@
       "page": 1,
       "printable": true,
       "box": {
-        "x": 266.5,
+        "x": 248.0,
         "y": 173.5,
-        "width": 22.5,
+        "width": 12.0,
         "height": 18.5
       },
       "print_layout": {
-        "font_size_pt": 11,
-        "alignment": "right",
-        "anchor_x_pt": 280.0,
+        "font_size_pt": 10,
+        "alignment": "left",
+        "anchor_x_pt": 248.0,
         "baseline_y_pt": 187.083740234375,
-        "usable_width_pt": 22.5
+        "usable_width_pt": 12.0
       }
     },
     {
@@ -233,17 +233,17 @@
       "page": 1,
       "printable": true,
       "box": {
-        "x": 291.0,
+        "x": 265.25,
         "y": 173.5,
-        "width": 32.5,
+        "width": 54.0,
         "height": 18.5
       },
       "print_layout": {
-        "font_size_pt": 11,
-        "alignment": "right",
-        "anchor_x_pt": 317.5,
+        "font_size_pt": 10,
+        "alignment": "left",
+        "anchor_x_pt": 265.25,
         "baseline_y_pt": 187.083740234375,
-        "usable_width_pt": 32.5
+        "usable_width_pt": 54.0
       }
     },
     {
@@ -254,17 +254,17 @@
       "page": 1,
       "printable": true,
       "box": {
-        "x": 325.5,
+        "x": 327.5,
         "y": 173.5,
-        "width": 23.5,
+        "width": 24.0,
         "height": 18.5
       },
       "print_layout": {
-        "font_size_pt": 11,
-        "alignment": "right",
-        "anchor_x_pt": 346.0,
+        "font_size_pt": 10,
+        "alignment": "left",
+        "anchor_x_pt": 327.5,
         "baseline_y_pt": 187.083740234375,
-        "usable_width_pt": 27.5
+        "usable_width_pt": 24.0
       }
     },
     {
@@ -1219,6 +1219,27 @@
         "y": 549.0,
         "width": 186.0,
         "height": 18.5
+      }
+    },
+    {
+      "id": "reviewer_name",
+      "section": "22",
+      "label": "Reviewed by name",
+      "type": "text",
+      "page": 1,
+      "printable": true,
+      "box": {
+        "x": 396.0,
+        "y": 550.0,
+        "width": 151.0,
+        "height": 11.0
+      },
+      "print_layout": {
+        "font_size_pt": 11,
+        "alignment": "center",
+        "anchor_x_pt": 471.5,
+        "baseline_y_pt": 559.701171875,
+        "usable_width_pt": 151.0
       }
     },
     {

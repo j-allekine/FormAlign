@@ -19,7 +19,9 @@ The approved template is `src/assets/death-certificate.v1.json`. Its print ancho
 
 ## Install on Windows
 
-Download `FormAlign_0.8.3_x64-setup.exe` from the [latest GitHub Release](https://github.com/j-allekine/FormAlign/releases/latest) and run it on each Windows PC. The installer includes the blank certificate scan used in the preview.
+Download the latest `FormAlign_*_x64-setup.exe` installer from the [GitHub Releases page](https://github.com/j-allekine/FormAlign/releases/latest) and run it on each Windows PC. The installer includes the blank certificate scan used in the preview.
+
+Installers are currently unsigned, so Windows may show an unknown publisher warning. Verify that the installer came from the official FormAlign GitHub release before running it.
 
 Each PC keeps its own records in `%LOCALAPPDATA%\com.jallekine.formalign\records.sqlite3`; records are not shared between computers. The database is outside the install folder, so reinstalling or upgrading should leave it in place. Back up that database before upgrading or moving the app.
 

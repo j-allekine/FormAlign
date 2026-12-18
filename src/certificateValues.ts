@@ -60,6 +60,57 @@ export const dateFields = [
   "burial_permit_date", "transfer_permit_date", "informant_date", "preparer_date",
 ];
 
+const dateLabels: Record<string, string> = {
+  death_date: "Date of death", attended_from: "Attendance start date", attended_to: "Attendance end date",
+  certifier_date: "Certification date", review_date: "Review date", burial_permit_date: "Burial or cremation permit date",
+  transfer_permit_date: "Transfer permit date", informant_date: "Informant date", preparer_date: "Preparation date",
+};
+
+export function validateCertificate(values: Values) {
+  const errors: string[] = [];
+  for (const id of dateFields) {
+    const key = "date_" + id;
+    const value = values[key]?.trim();
+    if (value && !dateValue(value)) errors.push(`${dateLabels[id]} must be a valid date.`);
+  }
+  if (!("date_death_date" in values) && values.death_date?.trim() && !dateValue(values.death_date)) {
+    errors.push("Date of death must be a valid date.");
+  }
+  if (values.birth_date?.trim() && !dateValue(values.birth_date)) errors.push("Date of birth must be a valid date.");
+  if (!("birth_date" in values) && [values.birth_day, values.birth_month, values.birth_year].some((part) => part?.trim())) {
+    if (!birthDate(values)) errors.push("Complete the date of birth with a valid day, month, and year.");
+  }
+  for (const [key, raw, label] of [["time_death_time", values.time_death_time, "Time of death"], ["death_time", values.death_time, "Time of death"]] as const) {
+    if ((key === "death_time" && "time_death_time" in values) || !raw?.trim()) continue;
+    if (!timeValue(raw)) errors.push(`${label} must be a valid time.`);
+  }
+
+  const death = dateValue(values.date_death_date ?? values.death_date);
+  const birth = birthDate(values);
+  if (death && birth && birth > death) errors.push("Date of birth cannot be after date of death.");
+
+  const band = values.age_band;
+  if (band && !["auto", "years", "months", "hours", "recorded"].includes(band)) {
+    errors.push("Choose a valid age entry method.");
+  }
+  const ageLimits: Record<(typeof ageKeys)[number], number> = {
+    age_years: 999, age_months: 11, age_days: 31, age_hours: 23, age_minutes_seconds: 59,
+  };
+  for (const key of ageKeys) {
+    const value = values[key]?.trim();
+    if (value && (!/^\d+$/.test(value) || Number(value) > ageLimits[key])) {
+      errors.push(`${key.replaceAll("_", " ")} must be a whole number within its allowed range.`);
+    }
+  }
+  if (values.age_subhour_unit && !["M", "S"].includes(values.age_subhour_unit)) {
+    errors.push("Choose minutes or seconds for the age unit.");
+  }
+  if (band === "hours" && values.age_minutes_seconds?.trim() && !values.age_subhour_unit) {
+    errors.push("Choose whether the sub-hour age is in minutes or seconds.");
+  }
+  return [...new Set(errors)];
+}
+
 export function formatDate(id: string, value: string) {
   const iso = dateValue(value);
   if (!iso) return "";
@@ -133,7 +184,7 @@ export function printValues(values: Values): Values {
     const [year, month, day] = birth.split("-");
     result.birth_day = birth ? String(Number(day)) : "";
     const monthName = birth ? months[Number(month) - 1] : "";
-    result.birth_month = monthName.length > 5 ? monthName.slice(0, 3) : monthName;
+    result.birth_month = monthName;
     result.birth_year = birth ? year : "";
   }
   if ("time_death_time" in values) {

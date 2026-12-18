@@ -1,9 +1,9 @@
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { useEffect, useRef, useState } from "react";
-import { ArrowLeft, ArrowRight, FilePlus2, FolderOpen, Trash2, Printer, Search, Settings as SettingsIcon } from "lucide-react";
+import { ArrowLeft, ArrowRight, ChevronLeft, ChevronRight, FilePlus2, FolderOpen, Trash2, Printer, Search, Settings as SettingsIcon } from "lucide-react";
 import { Button } from "./components/ui/button";
 import { CertificateFields, type FieldGroup } from "./CertificateFields";
-import { ageLabel, deathDateLabel, recordName, recordDeathDate } from "./certificateValues";
+import { ageLabel, deathDateLabel, recordName, recordDeathDate, validateCertificate } from "./certificateValues";
 import { Settings } from "./Settings";
 import { CompactPreview, PreviewDialog } from "./Preview";
 import { desktop, emptyDefaults, fields, listCertificates, listDoctors, loadDefaults, loadFont, deleteCertificate, saveCertificate, savePdf, printCertificate, type Certificate, type CertificateDefaults, type Doctor, type Values } from "./model";
@@ -57,6 +57,7 @@ export function App() {
   const [values, setValues] = useState<Values>({});
   const [stage, setStage] = useState(0);
   const [query, setQuery] = useState("");
+  const [page, setPage] = useState(1);
   const [status, setStatus] = useState("");
   const [busy, setBusy] = useState(false);
   const [dirty, setDirty] = useState(false);
@@ -150,9 +151,9 @@ export function App() {
   }
 
   function open(record?: Certificate) {
-    savedValues.current = record?.values ?? { ...defaults, age_band: "auto" };
+    savedValues.current = record?.values ?? { ...defaults, age_band: "auto", certifier_attended: "X" };
     setId(record?.id ?? null);
-    setValues(record?.values ?? { ...defaults, age_band: "auto" });
+    setValues(record?.values ?? { ...defaults, age_band: "auto", certifier_attended: "X" });
     setStage(0);
     setLines([]);
     setPreviewErrors([]);
@@ -213,6 +214,8 @@ export function App() {
 
   async function exportPdf() {
     if (!font) return;
+    const validationErrors = validateCertificate(values);
+    if (validationErrors.length) { setStatus(validationErrors.join(" ")); return; }
     setBusy(true);
     try {
       const result = await renderCertificate(values, font);
@@ -228,6 +231,8 @@ export function App() {
 
   async function saveAndPrint() {
     if (!font) return;
+    const validationErrors = validateCertificate(values);
+    if (validationErrors.length) { setStatus(validationErrors.join(" ")); return; }
     setBusy(true);
     try {
       const result = await renderCertificate(values, font);
@@ -251,6 +256,14 @@ export function App() {
   const results = records.filter(({ values: item }) =>
     [item.first_name, item.middle_name, item.last_name, deathDateLabel(item)]
       .filter(Boolean).join(" ").toLowerCase().includes(query.trim().toLowerCase()));
+  const pageSize = 10;
+  const pageCount = Math.max(1, Math.ceil(results.length / pageSize));
+  const currentPage = Math.min(page, pageCount);
+  const pageResults = results.slice((currentPage - 1) * pageSize, currentPage * pageSize);
+  const firstResult = results.length ? (currentPage - 1) * pageSize + 1 : 0;
+  const lastResult = Math.min(currentPage * pageSize, results.length);
+  const formErrors = validateCertificate(values);
+  const visibleErrors = [...previewErrors, ...formErrors];
   const title = [values.first_name, values.last_name].filter(Boolean).join(" ") || "New certificate";
 
   return <div className="app">
@@ -263,7 +276,7 @@ export function App() {
         </div>
         <label className="search">
           <Search size={17} aria-hidden="true" />
-          <input aria-label="Search records" placeholder="Search by name or date of death" value={query} onChange={(event) => setQuery(event.target.value)} />
+          <input aria-label="Search records" placeholder="Search by name or date of death" value={query} onChange={(event) => { setQuery(event.target.value); setPage(1); }} />
         </label>
         {status && <p className="small" role="status">{status}</p>}
       </header>
@@ -271,12 +284,12 @@ export function App() {
         <table className="records">
           <thead><tr><th>Name</th><th>Age</th><th>Date of death</th><th>Actions</th></tr></thead>
           <tbody>
-            {results.map((record) => {
+            {pageResults.map((record) => {
               const name = recordName(record.values);
               return <tr key={record.id}>
                 <td className="recordName">{name}</td>
-                <td>{ageLabel(record.values)}</td>
-                <td>{recordDeathDate(record.values)}</td>
+                <td data-label="Age">{ageLabel(record.values)}</td>
+                <td data-label="Date of death">{recordDeathDate(record.values)}</td>
                 <td><div className="recordActions">
                   <Button className="iconAction" variant="ghost" title={"Open " + name} aria-label={"Open " + name} onClick={() => open(record)}><FolderOpen size={17} /></Button>
                   <Button className="iconAction deleteAction" variant="ghost" title={"Delete " + name} aria-label={"Delete " + name} onClick={() => { setDeleting(record); setDeleteError(""); deleteDialog.current?.showModal(); }}><Trash2 size={17} /></Button>
@@ -286,7 +299,19 @@ export function App() {
             {!results.length && <tr><td colSpan={4} className="empty">{query.trim() ? "No certificates match your search" : "No certificates saved yet."} {query.trim() && <Button variant="ghost" onClick={() => setQuery("")}>Clear search</Button>}</td></tr>}
           </tbody>
         </table>
-      </div><p className="small recordCount">{results.length} of {records.length} certificates</p>
+      </div>
+      <div className="tableFooter">
+        <p className="small recordCount" aria-live="polite">
+          {results.length ? `Showing ${firstResult}–${lastResult} of ${results.length} certificates` : `0 of ${records.length} certificates`}
+        </p>
+        {results.length > 0 && <nav className="pagination" aria-label="Certificate table pages">
+          <Button variant="outline" className="pageButton" aria-label="Previous page" disabled={currentPage === 1}
+            onClick={() => setPage(currentPage - 1)}><ChevronLeft size={16} /> Previous</Button>
+          <span className="small pageLabel" aria-current="page">Page {currentPage} of {pageCount}</span>
+          <Button variant="outline" className="pageButton" aria-label="Next page" disabled={currentPage === pageCount}
+            onClick={() => setPage(currentPage + 1)}>Next <ChevronRight size={16} /></Button>
+        </nav>}
+      </div>
     </main> : <main className="editor">
       <header className="editorHeader">
         <div className="titleRow">
@@ -329,22 +354,23 @@ export function App() {
             </div>
           </section>
         </div>
-        <CompactPreview lines={lines} hasScan={hasScan} errors={previewErrors} onEnlarge={() => showPreview(false)} />
+        <CompactPreview lines={lines} hasScan={hasScan} errors={visibleErrors} onEnlarge={() => showPreview(false)} />
       </div>
 
-      <PreviewDialog dialog={review} lines={lines} hasScan={hasScan} errors={previewErrors} status={status} busy={busy}
-        onPrint={saveAndPrint} finalReview={finalReview} canSave={desktop && dirty && !busy} onSave={save}
-        canExport={desktop && Boolean(font) && !busy && lines.length > 0 } onExport={exportPdf} />
+      <PreviewDialog dialog={review} lines={lines} hasScan={hasScan} errors={visibleErrors} status={status} busy={busy}
+        onPrint={saveAndPrint} finalReview={finalReview} canSave={desktop && dirty && !busy && formErrors.length === 0} onSave={save}
+        canExport={desktop && Boolean(font) && !busy && lines.length > 0 && formErrors.length === 0} onExport={exportPdf} />
     </main>}
     <dialog ref={unsavedDialog} className="confirmationDialog" aria-labelledby="unsaved-title"
       onCancel={(event) => { if (busy) event.preventDefault(); }}>
-      <h2 id="unsaved-title">Save your changes?</h2>
-      <p>You have unsaved changes to this certificate.</p>
+      <h2 id="unsaved-title">{leaveAction === "close" ? "Close without saving?" : "Leave without saving?"}</h2>
+      <p>Your changes to this certificate haven’t been saved.</p>
       <p role="status" className="small">{status}</p>
-      <div className="confirmationActions">
-        <Button variant="outline" disabled={busy} onClick={() => unsavedDialog.current?.close()}>Keep editing</Button>
-        <Button variant="ghost" disabled={busy} onClick={finishLeaving}>Discard changes</Button>
-        <Button disabled={busy || !desktop} onClick={async () => { if (await save()) finishLeaving(); }}>Save changes</Button>
+      <div className="confirmationActions unsavedActions">
+        <Button disabled={busy} onClick={() => unsavedDialog.current?.close()}>Keep editing</Button>
+        <Button variant="ghost" className="discardButton" disabled={busy} onClick={finishLeaving}>
+          {leaveAction === "close" ? "Discard and close" : "Discard and leave"}
+        </Button>
       </div>
     </dialog>
     <dialog ref={deleteDialog} className="confirmationDialog" aria-labelledby="delete-title"

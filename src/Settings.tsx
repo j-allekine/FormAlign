@@ -10,6 +10,7 @@ const defaultFields = [
   { key: "death_place", label: "Place of death" },
   { key: "preparer_name", label: "Prepared by · Name in print" },
   { key: "preparer_title", label: "Prepared by · Title or position" },
+  { key: "certifier_title", label: "Certifier · Title or position (default: Attending Physician)" },
 ] as const;
 
 export function Settings({
@@ -95,7 +96,7 @@ export function Settings({
       <div className="settingsPanels">
         <section className="fields">
           <h2>Certificate defaults</h2>
-          <p className="small">These values fill in new certificates. Place of death, preparer name, and preparer title can be edited on each certificate.</p>
+          <p className="small">These values fill in new certificates. Place of death, preparer details, and certifier title can be edited on each certificate.</p>
           <form id="certificate-defaults" onSubmit={submitDefaults}>
             <fieldset disabled={busy} className="fieldsGrid">
               {defaultFields.map(({ key, label }) => <label className="field" key={key}>

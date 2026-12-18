@@ -1,5 +1,6 @@
 import { invoke, isTauri } from "@tauri-apps/api/core";
 import { z } from "zod";
+import { validateCertificate } from "./certificateValues";
 import source from "./assets/death-certificate.v1.json";
 
 const valuesSchema = z.record(z.string(), z.string().max(1000));
@@ -56,7 +57,10 @@ export function listCertificates() {
 }
 
 export function saveCertificate(id: number | null, values: Values) {
-  return invoke<Certificate>("save_certificate", { id, values: valuesSchema.parse(trimFields(values)), templateVersion });
+  const normalized = valuesSchema.parse(trimFields(values));
+  const errors = validateCertificate(normalized);
+  if (errors.length) throw new Error(errors.join(" "));
+  return invoke<Certificate>("save_certificate", { id, values: normalized, templateVersion });
 }
 
 export function loadFont() {
@@ -73,6 +77,7 @@ export interface CertificateDefaults {
   death_place: string;
   preparer_name: string;
   preparer_title: string;
+  certifier_title: string;
 }
 
 export interface Doctor {
@@ -82,6 +87,7 @@ export interface Doctor {
 
 export const emptyDefaults: CertificateDefaults = {
   province: "", city_municipality: "", death_place: "", preparer_name: "", preparer_title: "",
+  certifier_title: "Attending Physician",
 };
 
 export function loadDefaults() {
