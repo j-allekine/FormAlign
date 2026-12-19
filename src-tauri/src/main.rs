@@ -2,12 +2,14 @@
 
 use rusqlite::{params, Connection, OptionalExtension, TransactionBehavior};
 use serde::{Deserialize, Serialize};
-use std::{collections::BTreeMap, fs, path::{Path, PathBuf}, time::Duration};
+use std::{collections::BTreeMap, fs, path::{Path, PathBuf}, time::{Duration, SystemTime, UNIX_EPOCH}};
 use tauri::{Manager, State};
 use tauri_plugin_dialog::DialogExt;
 
 type Values = BTreeMap<String, String>;
 type CommandResult<T> = Result<T, String>;
+const DATABASE_SCHEMA_VERSION: i64 = 1;
+const APP_VERSION: &str = env!("CARGO_PKG_VERSION");
 
 struct Database(PathBuf);
 
@@ -106,6 +108,56 @@ fn validate_certificate_values(values: &Values, template_version: &str) -> Comma
     Ok(())
 }
 
+fn database_schema_version(path: &Path) -> rusqlite::Result<i64> {
+    let connection = connect(path)?;
+    connection.pragma_query_value(None, "user_version", |row| row.get(0))
+}
+
+fn create_database_backup(path: &Path, backup_directory: &Path) -> Result<PathBuf, Box<dyn std::error::Error>> {
+    fs::create_dir_all(backup_directory)?;
+    let timestamp = SystemTime::now().duration_since(UNIX_EPOCH)?.as_millis();
+    let file_stem = format!("records-before-{APP_VERSION}-{timestamp}");
+    let temporary_path = backup_directory.join(format!("{file_stem}.tmp.sqlite3"));
+    let backup_path = backup_directory.join(format!("{file_stem}.sqlite3"));
+
+    let source = connect(path)?;
+    let mut destination = Connection::open(&temporary_path)?;
+    {
+        let backup = rusqlite::backup::Backup::new(&source, &mut destination)?;
+        backup.run_to_completion(128, Duration::from_millis(10), None)?;
+    }
+    let integrity: String = destination.query_row("PRAGMA integrity_check", [], |row| row.get(0))?;
+    drop(destination);
+    drop(source);
+    if integrity != "ok" {
+        let _ = fs::remove_file(&temporary_path);
+        return Err(format!("The database backup did not pass its integrity check: {integrity}").into());
+    }
+    fs::rename(&temporary_path, &backup_path)?;
+    Ok(backup_path)
+}
+
+fn prepare_database_for_app_version(directory: &Path, path: &Path) -> Result<(), Box<dyn std::error::Error>> {
+    let has_existing_database = path.is_file() && fs::metadata(path)?.len() > 0;
+    let previous_app_version = fs::read_to_string(directory.join("last_successful_app_version"))
+        .unwrap_or_default();
+    let schema_version = if has_existing_database { database_schema_version(path)? } else { 0 };
+    if schema_version > DATABASE_SCHEMA_VERSION {
+        return Err(format!(
+            "This database was created by a newer FormAlign version (schema {schema_version}). Update FormAlign before opening it."
+        ).into());
+    }
+    let needs_backup = has_existing_database
+        && (previous_app_version.trim() != APP_VERSION || schema_version < DATABASE_SCHEMA_VERSION);
+    if needs_backup {
+        create_database_backup(path, &directory.join("backups"))?;
+    }
+
+    initialize_database(path)?;
+    fs::write(directory.join("last_successful_app_version"), APP_VERSION)?;
+    Ok(())
+}
+
 fn initialize_database(path: &Path) -> rusqlite::Result<()> {
     let mut connection = connect(path)?;
     let migration = connection.transaction_with_behavior(TransactionBehavior::Immediate)?;
@@ -185,6 +237,7 @@ fn initialize_database(path: &Path) -> rusqlite::Result<()> {
     if !has_deleted_at {
         migration.execute_batch("ALTER TABLE certificates ADD COLUMN deleted_at TEXT;")?;
     }
+    migration.pragma_update(None, "user_version", DATABASE_SCHEMA_VERSION)?;
     migration.commit()
 }
 
@@ -432,7 +485,15 @@ fn main() {
             let directory = app.path().app_local_data_dir()?;
             fs::create_dir_all(&directory)?;
             let database = directory.join("records.sqlite3");
-            initialize_database(&database)?;
+            if let Err(error) = prepare_database_for_app_version(&directory, &database) {
+                let _ = app.dialog()
+                    .message(format!(
+                        "FormAlign could not safely prepare its database, so it has not opened. Your existing database was left in place.\n\n{error}"
+                    ))
+                    .title("FormAlign could not start")
+                    .blocking_show();
+                return Err(error.into());
+            }
             app.manage(Database(database));
             Ok(())
         })
@@ -544,3 +605,4 @@ mod tests {
         fs::remove_file(path).unwrap();
     }
 }
+
