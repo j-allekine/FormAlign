@@ -15,11 +15,11 @@ The browser-only development preview is available with `npm run dev`. SQLite and
 
 ## Printing
 
-The approved template is `src/assets/death-certificate.v1.json`. Its print anchors, baselines and typography are frozen. Sections 28 and 29 are excluded. Windows Courier New Bold is loaded from the workstation when generating the PDF. Print using Actual Size (100%).
+The approved template is `src/assets/death-certificate.v1.json`. Its existing print anchors, baselines and typography are preserved. Section 28 is excluded; section 29 includes name in print, title or position, and date. Windows Courier New Bold is loaded from the workstation when generating the PDF. Print using Actual Size (100%).
 
 ## Install on Windows
 
-Download the latest `FormAlign_*_x64-setup.exe` installer from the [GitHub Releases page](https://github.com/j-allekine/FormAlign/releases/latest) and run it on each Windows PC. The installer includes the blank certificate scan used in the preview.
+Download the latest `FormAlign_*_x64-setup.exe` installer from the [GitHub Releases page](https://github.com/j-allekine/FormAlign/releases/latest) and run it on each Windows PC. To update, close FormAlign and run the newer installer over the installed copy. The installer includes the blank certificate scan used in the preview. FormAlign does not currently have in-app automatic updates.
 
 Installers are currently unsigned, so Windows may show an unknown publisher warning. Verify that the installer came from the official FormAlign GitHub release before running it.
 

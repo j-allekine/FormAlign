@@ -263,16 +263,41 @@ h2 { font-size: 17px; font-weight: 700; }
 .settingsScroll { overflow: auto; padding: 18px var(--gutter); }
 .settingsPanels { display: grid; gap: 16px; max-width: 900px; margin-inline: auto; }
 .settingsPanels .fields { max-width: none; }
+.settingsDefaults { min-width: 0; margin: 0; padding: 0; border: 0; }
+.settingsSubsection { padding-top: 15px; }
+.settingsSubsection + .settingsSubsection { margin-top: 17px; border-top: 1px solid var(--border); }
+.settingsSubsection h3 { margin: 0; color: #254941; font-size: 14px; font-weight: 700; }
+.settingsSubsection .fieldsGrid { margin-top: 10px; }
+.settingsLocationGrid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.settingsPreparationGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.settingsAttendantDefault { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px; margin-top: 15px; }
+.settingsAttendantDefault .settingsAttendantAddress { grid-column: 1 / -1; }
 .doctorForm { margin-top: 16px; padding: 14px; background: #f3f8f6; border: 1px solid var(--border); border-radius: 8px; }
 .doctorForm h3 { font-weight: 700; }
 .doctorActions { display: flex; gap: 6px; justify-content: flex-end; }
 .doctorForm .doctorActions { margin-top: 12px; }
-.doctorsTable { margin-top: 14px; }
-.doctorsTable th { position: static; }
-.doctorPicker { max-width: 440px; margin-top: 12px; }
-.doctorPicker select { padding: 7px 9px; border: 1px solid #cddbd8; border-radius: 6px; background: white; }
+.attendantsTable { margin-top: 14px; }
+.attendantsTable th { position: static; }
 
 .doctorNameField { max-width: 420px; margin-top: 12px; }
+.reviewFields {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 12px 14px;
+}
+.reviewFields > .field { grid-column: span 3; min-width: 0; }
+
+@media (max-width: 900px) {
+  .settingsLocationGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 580px) {
+  .settingsLocationGrid, .settingsPreparationGrid { grid-template-columns: minmax(0, 1fr); }
+  .settingsAttendantDefault { grid-template-columns: minmax(0, 1fr); }
+  .settingsAttendantDefault .settingsAttendantAddress { grid-column: auto; }
+  .reviewFields { grid-template-columns: minmax(0, 1fr); }
+  .reviewFields > .field { grid-column: auto; }
+}
 
 @media (min-width: 581px) and (max-width: 900px) {
   .ageGrid { grid-template-columns: repeat(3, minmax(0, 1fr)); }

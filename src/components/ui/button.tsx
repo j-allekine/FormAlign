@@ -10,6 +10,7 @@ const buttonVariants = cva(
         default: "bg-teal-800 text-white hover:bg-teal-900",
         outline: "border border-slate-300 bg-white text-slate-800 hover:bg-slate-100",
         ghost: "text-slate-700 hover:bg-slate-100",
+        destructive: "border border-red-200 bg-white text-red-700 hover:border-red-300 hover:bg-red-50",
       },
     },
     defaultVariants: { variant: "default" },

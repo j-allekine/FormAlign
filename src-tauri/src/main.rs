@@ -123,6 +123,10 @@ fn initialize_database(path: &Path) -> rusqlite::Result<()> {
             death_place TEXT NOT NULL DEFAULT '',
             preparer_name TEXT NOT NULL DEFAULT '',
             preparer_title TEXT NOT NULL DEFAULT '',
+            registrar_name TEXT NOT NULL DEFAULT '',
+            registrar_title TEXT NOT NULL DEFAULT '',
+            attendant_name TEXT NOT NULL DEFAULT '',
+            attendant_address TEXT NOT NULL DEFAULT '',
             certifier_title TEXT NOT NULL DEFAULT 'Attending Physician'
         );
         INSERT OR IGNORE INTO certificate_defaults (id) VALUES (1);
@@ -139,12 +143,40 @@ fn initialize_database(path: &Path) -> rusqlite::Result<()> {
     if !has_preparer_title {
         migration.execute_batch("ALTER TABLE certificate_defaults ADD COLUMN preparer_title TEXT NOT NULL DEFAULT '';")?;
     }
+    let has_registrar_name: bool = migration.query_row(
+        "SELECT EXISTS(SELECT 1 FROM pragma_table_info('certificate_defaults') WHERE name = 'registrar_name')",
+        [], |row| row.get(0),
+    )?;
+    if !has_registrar_name {
+        migration.execute_batch("ALTER TABLE certificate_defaults ADD COLUMN registrar_name TEXT NOT NULL DEFAULT '';")?;
+    }
+    let has_registrar_title: bool = migration.query_row(
+        "SELECT EXISTS(SELECT 1 FROM pragma_table_info('certificate_defaults') WHERE name = 'registrar_title')",
+        [], |row| row.get(0),
+    )?;
+    if !has_registrar_title {
+        migration.execute_batch("ALTER TABLE certificate_defaults ADD COLUMN registrar_title TEXT NOT NULL DEFAULT '';")?;
+    }
     let has_certifier_title: bool = migration.query_row(
         "SELECT EXISTS(SELECT 1 FROM pragma_table_info('certificate_defaults') WHERE name = 'certifier_title')",
         [], |row| row.get(0),
     )?;
     if !has_certifier_title {
         migration.execute_batch("ALTER TABLE certificate_defaults ADD COLUMN certifier_title TEXT NOT NULL DEFAULT 'Attending Physician';")?;
+    }
+    let has_attendant_name: bool = migration.query_row(
+        "SELECT EXISTS(SELECT 1 FROM pragma_table_info('certificate_defaults') WHERE name = 'attendant_name')",
+        [], |row| row.get(0),
+    )?;
+    if !has_attendant_name {
+        migration.execute_batch("ALTER TABLE certificate_defaults ADD COLUMN attendant_name TEXT NOT NULL DEFAULT '';")?;
+    }
+    let has_attendant_address: bool = migration.query_row(
+        "SELECT EXISTS(SELECT 1 FROM pragma_table_info('certificate_defaults') WHERE name = 'attendant_address')",
+        [], |row| row.get(0),
+    )?;
+    if !has_attendant_address {
+        migration.execute_batch("ALTER TABLE certificate_defaults ADD COLUMN attendant_address TEXT NOT NULL DEFAULT '';")?;
     }
     let has_deleted_at: bool = migration.query_row(
         "SELECT EXISTS(SELECT 1 FROM pragma_table_info('certificates') WHERE name = 'deleted_at')",
@@ -235,6 +267,10 @@ struct CertificateDefaults {
     death_place: String,
     preparer_name: String,
     preparer_title: String,
+    registrar_name: String,
+    registrar_title: String,
+    attendant_name: String,
+    attendant_address: String,
     certifier_title: String,
 }
 
@@ -252,7 +288,7 @@ fn read_doctor(row: &rusqlite::Row<'_>) -> rusqlite::Result<Doctor> {
 fn load_defaults(database: State<'_, Database>) -> CommandResult<CertificateDefaults> {
     let connection = connect(&database.0).map_err(|error| error.to_string())?;
     connection.query_row(
-        "SELECT province, city_municipality, death_place, preparer_name, preparer_title, certifier_title FROM certificate_defaults WHERE id = 1",
+        "SELECT province, city_municipality, death_place, preparer_name, preparer_title, registrar_name, registrar_title, attendant_name, attendant_address, certifier_title FROM certificate_defaults WHERE id = 1",
         [],
         |row| Ok(CertificateDefaults {
             province: row.get(0)?,
@@ -260,7 +296,11 @@ fn load_defaults(database: State<'_, Database>) -> CommandResult<CertificateDefa
             death_place: row.get(2)?,
             preparer_name: row.get(3)?,
             preparer_title: row.get(4)?,
-            certifier_title: row.get(5)?,
+            registrar_name: row.get(5)?,
+            registrar_title: row.get(6)?,
+            attendant_name: row.get(7)?,
+            attendant_address: row.get(8)?,
+            certifier_title: row.get(9)?,
         }),
     ).map_err(|error| error.to_string())
 }
@@ -273,17 +313,23 @@ fn save_defaults(defaults: CertificateDefaults, database: State<'_, Database>) -
         death_place: defaults.death_place.trim().to_owned(),
         preparer_name: defaults.preparer_name.trim().to_owned(),
         preparer_title: defaults.preparer_title.trim().to_owned(),
+        registrar_name: defaults.registrar_name.trim().to_owned(),
+        registrar_title: defaults.registrar_title.trim().to_owned(),
+        attendant_name: defaults.attendant_name.trim().to_owned(),
+        attendant_address: defaults.attendant_address.trim().to_owned(),
         certifier_title: defaults.certifier_title.trim().to_owned(),
     };
-    let values = [&defaults.province, &defaults.city_municipality, &defaults.death_place, &defaults.preparer_name, &defaults.preparer_title, &defaults.certifier_title];
+    let values = [&defaults.province, &defaults.city_municipality, &defaults.death_place, &defaults.preparer_name, &defaults.preparer_title, &defaults.registrar_name, &defaults.registrar_title, &defaults.attendant_name, &defaults.attendant_address, &defaults.certifier_title];
     if values.iter().any(|value| value.chars().count() > 1000) {
         return Err("A certificate default is too long.".into());
     }
     let connection = connect(&database.0).map_err(|error| error.to_string())?;
     connection.execute(
         "UPDATE certificate_defaults SET province = ?1, city_municipality = ?2,
-            death_place = ?3, preparer_name = ?4, preparer_title = ?5, certifier_title = ?6 WHERE id = 1",
-        params![defaults.province, defaults.city_municipality, defaults.death_place, defaults.preparer_name, defaults.preparer_title, defaults.certifier_title],
+            death_place = ?3, preparer_name = ?4, preparer_title = ?5,
+            registrar_name = ?6, registrar_title = ?7,
+            attendant_name = ?8, attendant_address = ?9, certifier_title = ?10 WHERE id = 1",
+        params![defaults.province, defaults.city_municipality, defaults.death_place, defaults.preparer_name, defaults.preparer_title, defaults.registrar_name, defaults.registrar_title, defaults.attendant_name, defaults.attendant_address, defaults.certifier_title],
     ).map_err(|error| error.to_string())?;
     Ok(defaults)
 }

@@ -1,12 +1,11 @@
 import { useId } from "react";
 import { ageBand, ageFromDates, ageKeys, birthDate, capitalizeWords, parentNameFields } from "./certificateValues";
 import { Picker, SearchableSelect, type ChoiceOption } from "./FieldControls";
-import { fields, type Doctor, type Field, type Values } from "./model";
+import { fields, type Field, type Values } from "./model";
 
 export interface FieldGroup {
   title: string;
   sections: string[];
-  doctorPicker?: boolean;
 }
 
 type Change = (key: string, value: string) => void;
@@ -15,7 +14,7 @@ const thirds = new Set([
   "preparer_name", "preparer_title", "preparer_date",
 ]);
 const full = new Set([
-  "death_place", "residence", "other_conditions", "attendant_other_detail",
+  "death_place", "residence", "other_conditions", "attendant_other_detail", "certifier_address",
   "corpse_disposal", "cemetery_name_address",
 ]);
 
@@ -148,7 +147,8 @@ function AgeFields({ values, onChange }: { values: Values; onChange: Change }) {
 }
 
 function CertificateField({ field, values, onChange }: { field: Field; values: Values; onChange: Change }) {
-  const value = values[field.id] ?? "";
+  const valueKey = field.id === "certifier_address" ? "attendant_address" : field.id;
+  const value = values[valueKey] ?? "";
   const width = full.has(field.id) ? "fieldFull" : thirds.has(field.id) ? "fieldThird" : "";
   if (field.type === "date" || field.type === "time") {
     const key = field.type + "_" + field.id;
@@ -165,10 +165,10 @@ function CertificateField({ field, values, onChange }: { field: Field; values: V
   return <label className={"field " + width} aria-live={field.id === "attendant_other_detail" ? "polite" : undefined}>
     {field.label}
     {field.type === "multiline"
-      ? <textarea rows={2} maxLength={1000} value={value} onChange={(event) => onChange(field.id, event.target.value)}
-        onBlur={(event) => onChange(field.id, capitalizeWords(event.currentTarget.value.trim()))} />
-      : <input maxLength={1000} value={value} onChange={(event) => onChange(field.id, event.target.value)}
-        onBlur={(event) => onChange(field.id, capitalizeWords(event.currentTarget.value.trim()))} />}
+      ? <textarea rows={2} maxLength={1000} value={value} onChange={(event) => onChange(valueKey, event.target.value)}
+        onBlur={(event) => onChange(valueKey, capitalizeWords(event.currentTarget.value.trim()))} />
+      : <input maxLength={1000} value={value} onChange={(event) => onChange(valueKey, event.target.value)}
+        onBlur={(event) => onChange(valueKey, capitalizeWords(event.currentTarget.value.trim()))} />}
   </label>;
 }
 
@@ -176,9 +176,8 @@ const markLabels: Record<string, string> = {
   "19c": "Maternal condition", "21a": "Attendant", "22": "Attendance declaration",
 };
 
-export function CertificateFields({ groups, doctors, values, disabled, onChange }: {
+export function CertificateFields({ groups, values, disabled, onChange }: {
   groups: FieldGroup[];
-  doctors: Doctor[];
   values: Values;
   disabled: boolean;
   onChange: Change;
@@ -189,14 +188,16 @@ export function CertificateFields({ groups, doctors, values, disabled, onChange 
       return <fieldset key={group.title} disabled={disabled} className="certificateGroup">
         <legend>{group.title}</legend>
         <div className="certificateGrid">
-          {group.doctorPicker && doctors.length > 0 && <SearchableSelect label="Certifying doctor" className="fieldFull doctorPicker"
-            options={doctors.map((doctor) => ({ value: String(doctor.id), label: doctor.name }))}
-            value={String(doctors.find((doctor) => doctor.name === values.certifier_name)?.id ?? "")}
-            onChange={(id) => {
-              const doctor = doctors.find((item) => String(item.id) === id);
-              if (doctor) onChange("certifier_name", doctor.name);
-            }} />}
           {groupFields.map((field) => {
+            if (["certifier_name", "certifier_title", "certifier_address", "certifier_address_line_2"].includes(field.id)) return null;
+            if (field.id === "reviewer_name") {
+              const reviewDate = groupFields.find((candidate) => candidate.id === "review_date");
+              return <div className="reviewFields" key="review-pair">
+                <CertificateField field={field} values={values} onChange={onChange} />
+                {reviewDate && <CertificateField field={reviewDate} values={values} onChange={onChange} />}
+              </div>;
+            }
+            if (field.id === "review_date") return null;
             if (field.section === "4") {
               if (field.id !== "birth_day") return null;
               const previous = [values.birth_day, values.birth_month, values.birth_year].filter(Boolean).join(" ");

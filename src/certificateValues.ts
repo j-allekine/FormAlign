@@ -58,12 +58,14 @@ export function timeValue(raw = "") {
 export const dateFields = [
   "death_date", "attended_from", "attended_to", "certifier_date", "review_date",
   "burial_permit_date", "transfer_permit_date", "informant_date", "preparer_date",
+  "registrar_date",
 ];
 
 const dateLabels: Record<string, string> = {
   death_date: "Date of death", attended_from: "Attendance start date", attended_to: "Attendance end date",
-  certifier_date: "Certification date", review_date: "Review date", burial_permit_date: "Burial or cremation permit date",
+  certifier_date: "Attendant certification date", review_date: "Date", burial_permit_date: "Burial or cremation permit date",
   transfer_permit_date: "Transfer permit date", informant_date: "Informant date", preparer_date: "Preparation date",
+  registrar_date: "Civil registrar date",
 };
 
 export function validateCertificate(values: Values) {
@@ -175,6 +177,13 @@ export function capitalizeWords(value: string) {
 
 export function printValues(values: Values): Values {
   const result = { ...values };
+  const attendantAddress = ("attendant_address" in values
+    ? values.attendant_address
+    : [values.certifier_address, values.certifier_address_line_2].filter(Boolean).join(" ")
+  )?.trim().replace(/\s+/g, " ") ?? "";
+  result.attendant_address = attendantAddress;
+  result.certifier_address = attendantAddress;
+  result.certifier_address_line_2 = "";
   if (values.attendant_other !== "X") result.attendant_other_detail = "";
   for (const id of dateFields) {
     if (("date_" + id) in values) result[id] = formatDate(id, values["date_" + id]);

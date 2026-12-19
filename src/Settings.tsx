@@ -3,15 +3,29 @@ import { useState, type FormEvent } from "react";
 import { Button } from "./components/ui/button";
 import { capitalizeWords } from "./certificateValues";
 import { desktop, deleteDoctor, saveDefaults, saveDoctor, type CertificateDefaults, type Doctor } from "./model";
+import { SearchableSelect } from "./FieldControls";
 
-const defaultFields = [
+const locationFields = [
   { key: "province", label: "Province" },
   { key: "city_municipality", label: "City / Municipality" },
   { key: "death_place", label: "Place of death" },
-  { key: "preparer_name", label: "Prepared by · Name in print" },
-  { key: "preparer_title", label: "Prepared by · Title or position" },
-  { key: "certifier_title", label: "Certifier · Title or position (default: Attending Physician)" },
 ] as const;
+
+const preparationFields = [
+  { key: "preparer_name", label: "Prepared by" },
+  { key: "preparer_title", label: "Prepared by title" },
+] as const;
+
+const registrarFields = [
+  { key: "registrar_name", label: "Name in print" },
+  { key: "registrar_title", label: "Title or position" },
+] as const;
+
+const attendantDefaultFields = ["attendant_name", "attendant_address", "certifier_title"] as const;
+const defaultKeys: (keyof CertificateDefaults)[] = [
+  ...locationFields.map(({ key }) => key), ...preparationFields.map(({ key }) => key),
+  ...registrarFields.map(({ key }) => key), ...attendantDefaultFields,
+];
 
 export function Settings({
   defaults, doctors, onDefaults, onDoctors, onBack,
@@ -27,12 +41,12 @@ export function Settings({
   const [name, setName] = useState("");
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState("");
-  const defaultsChanged = defaultFields.some(({ key }) => draft[key] !== defaults[key]);
+  const defaultsChanged = defaultKeys.some((key) => draft[key] !== defaults[key]);
   const doctorChanged = editingDoctor === "new" ? Boolean(name)
     : editingDoctor !== null && name !== editingDoctor.name;
 
   function openDoctor(doctor?: Doctor) {
-    if (doctorChanged && !window.confirm("Discard unsaved doctor changes?")) return;
+    if (doctorChanged && !window.confirm("Discard unsaved attendant changes?")) return;
     setEditingDoctor(doctor ?? "new");
     setName(doctor?.name ?? "");
     setStatus("");
@@ -68,17 +82,17 @@ export function Settings({
       onDoctors([...doctors.filter((item) => item.id !== doctor.id), doctor]
         .sort((a, b) => a.name.localeCompare(b.name)));
       setEditingDoctor(null);
-      return id === null ? "Doctor added." : "Doctor updated.";
+      return id === null ? "Attendant added." : "Attendant updated.";
     });
   }
 
   function removeDoctor(doctor: Doctor) {
-    if (!window.confirm("Remove " + doctor.name + " from the doctors list?")) return;
+    if (!window.confirm("Remove " + doctor.name + " from the attendants list?")) return;
     void run(async () => {
       await deleteDoctor(doctor.id);
       onDoctors(doctors.filter((item) => item.id !== doctor.id));
       if (editingDoctor !== "new" && editingDoctor?.id === doctor.id) setEditingDoctor(null);
-      return "Doctor removed.";
+      return "Attendant removed.";
     });
   }
 
@@ -96,48 +110,86 @@ export function Settings({
       <div className="settingsPanels">
         <section className="fields">
           <h2>Certificate defaults</h2>
-          <p className="small">These values fill in new certificates. Place of death, preparer details, and certifier title can be edited on each certificate.</p>
+          <p className="small">These values fill in new certificates and can be edited on each certificate.</p>
           <form id="certificate-defaults" onSubmit={submitDefaults}>
-            <fieldset disabled={busy} className="fieldsGrid">
-              {defaultFields.map(({ key, label }) => <label className="field" key={key}>
-                {label}
-                {key === "death_place"
-                  ? <textarea rows={2} maxLength={1000} value={draft[key]}
-                    onChange={(event) => setDraft({ ...draft, [key]: event.target.value })}
-                    onBlur={(event) => setDraft({ ...draft, [key]: capitalizeWords(event.currentTarget.value.trim()) })} />
-                  : <input maxLength={1000} value={draft[key]} onChange={(event) => setDraft({ ...draft, [key]: event.target.value })}
-                    onBlur={(event) => setDraft({ ...draft, [key]: capitalizeWords(event.currentTarget.value.trim()) })} />}
-              </label>)}
+            <fieldset disabled={busy} className="settingsDefaults">
+              <div className="settingsSubsection">
+                <h3>Location</h3>
+                <div className="fieldsGrid settingsLocationGrid">
+                  {locationFields.map(({ key, label }) => <label className="field" key={key}>
+                    {label}
+                    {key === "death_place"
+                      ? <textarea rows={2} maxLength={1000} value={draft[key]}
+                        onChange={(event) => setDraft({ ...draft, [key]: event.target.value })}
+                        onBlur={(event) => setDraft({ ...draft, [key]: capitalizeWords(event.currentTarget.value.trim()) })} />
+                      : <input maxLength={1000} value={draft[key]} onChange={(event) => setDraft({ ...draft, [key]: event.target.value })}
+                        onBlur={(event) => setDraft({ ...draft, [key]: capitalizeWords(event.currentTarget.value.trim())})} />}
+                  </label>)}
+                </div>
+              </div>
+              <div className="settingsSubsection">
+                <h3>Prepared by</h3>
+                <div className="fieldsGrid settingsPreparationGrid">
+                  {preparationFields.map(({ key, label }) => <label className="field" key={key}>
+                    {label}<input maxLength={1000} value={draft[key]} onChange={(event) => setDraft({ ...draft, [key]: event.target.value })}
+                      onBlur={(event) => setDraft({ ...draft, [key]: capitalizeWords(event.currentTarget.value.trim()) })} />
+                  </label>)}
+                </div>
+              </div>
+              <div className="settingsSubsection">
+                <h3>Civil registrar</h3>
+                <div className="fieldsGrid settingsPreparationGrid">
+                  {registrarFields.map(({ key, label }) => <label className="field" key={key}>
+                    {label}<input maxLength={1000} value={draft[key]} onChange={(event) => setDraft({ ...draft, [key]: event.target.value })}
+                      onBlur={(event) => setDraft({ ...draft, [key]: capitalizeWords(event.currentTarget.value.trim()) })} />
+                  </label>)}
+                </div>
+              </div>
             </fieldset>
           </form>
         </section>
         <section className="fields">
           <div className="titleRow">
-            <div><h2>Doctors</h2><p className="small">Choose a saved doctor when filling in the Medical Certificate stage.</p></div>
-            <Button type="button" disabled={busy} onClick={() => openDoctor()}><Plus size={16} /> Add doctor</Button>
+            <div><h2>Attendants</h2><p className="small">Set the default attendant for new certificates and manage saved attendants.</p></div>
+            <Button type="button" disabled={busy} onClick={() => openDoctor()}><Plus size={16} /> Add attendant</Button>
+          </div>
+          <div className="settingsAttendantDefault">
+            <SearchableSelect label="Attendant" className="settingsAttendantField"
+              options={doctors.map((doctor) => ({ value: doctor.name, label: doctor.name }))}
+              value={draft.attendant_name}
+              onChange={(value) => setDraft({ ...draft, attendant_name: value })} />
+            <label className="field settingsAttendantField">Attendant title
+              <input form="certificate-defaults" maxLength={1000} value={draft.certifier_title} onChange={(event) => setDraft({ ...draft, certifier_title: event.target.value })}
+                onBlur={(event) => setDraft({ ...draft, certifier_title: capitalizeWords(event.currentTarget.value.trim()) })} />
+            </label>
+            <label className="field settingsAttendantAddress">Attendant address
+              <textarea form="certificate-defaults" rows={2} maxLength={1000} value={draft.attendant_address}
+                onChange={(event) => setDraft({ ...draft, attendant_address: event.target.value })}
+                onBlur={(event) => setDraft({ ...draft, attendant_address: capitalizeWords(event.currentTarget.value.trim()) })} />
+            </label>
           </div>
           {editingDoctor && <form className="doctorForm" onSubmit={submitDoctor}>
-            <h3>{editingDoctor === "new" ? "New doctor" : "Edit doctor"}</h3>
+            <h3>{editingDoctor === "new" ? "New attendant" : "Edit attendant"}</h3>
             <fieldset disabled={busy} className="doctorNameField">
-              <label className="field">Doctor’s name<input required maxLength={200} value={name} onChange={(event) => setName(event.target.value)}
+    <label className="field">Attendant name<input required maxLength={200} value={name} onChange={(event) => setName(event.target.value)}
                 onBlur={(event) => setName(capitalizeWords(event.currentTarget.value.trim()))} /></label>
             </fieldset>
             <div className="doctorActions">
               <Button type="button" variant="outline" disabled={busy} onClick={() => setEditingDoctor(null)}>Cancel</Button>
-              <Button type="submit" disabled={!desktop || busy || !name.trim()}><Save size={16} /> Save doctor</Button>
+              <Button type="submit" disabled={!desktop || busy || !name.trim()}><Save size={16} /> Save attendant</Button>
             </div>
           </form>}
-          <table className="records doctorsTable">
+          <table className="records attendantsTable">
             <thead><tr><th>Name</th><th><span className="sr-only">Actions</span></th></tr></thead>
             <tbody>
               {doctors.map((doctor) => <tr key={doctor.id}>
                 <td className="recordName">{doctor.name}</td>
                 <td><div className="doctorActions">
                   <Button variant="outline" aria-label={"Edit " + doctor.name} disabled={busy} onClick={() => openDoctor(doctor)}><Pencil size={14} /> Edit</Button>
-                  <Button variant="ghost" aria-label={"Remove " + doctor.name} disabled={!desktop || busy} onClick={() => removeDoctor(doctor)}><Trash2 size={14} /> Remove</Button>
+                  <Button variant="destructive" aria-label={"Remove " + doctor.name} disabled={!desktop || busy} onClick={() => removeDoctor(doctor)}><Trash2 size={14} /> Remove</Button>
                 </div></td>
               </tr>)}
-              {!doctors.length && <tr><td className="empty" colSpan={2}>No doctors added yet.</td></tr>}
+              {!doctors.length && <tr><td className="empty" colSpan={2}>No attendants added yet.</td></tr>}
             </tbody>
           </table>
         </section>

@@ -10,7 +10,7 @@ const widthAt100 = page.width * 96 / 72;
 
 function CertificateSheet({ lines, hasScan }: Sheet) {
   return <svg className="certificateSheet" viewBox={["0", "0", page.width, page.height].join(" ")} aria-label="Certificate placement preview" role="img">
-    {hasScan && <image href="/certificate-scan.png" width={page.width} height={page.height} />}
+    {hasScan && <image href="/certificate-scan.png" width={page.scan_width_pt ?? page.width} height={page.scan_height_pt ?? page.height} />}
     {lines.map((line) => <text key={line.id} x={line.x} y={line.baseline} fontFamily="Courier New, monospace" fontWeight="bold" fontSize={line.size}>{line.text}</text>)}
   </svg>;
 }

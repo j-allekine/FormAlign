@@ -9,6 +9,13 @@ import { CompactPreview, PreviewDialog } from "./Preview";
 import { desktop, emptyDefaults, fields, listCertificates, listDoctors, loadDefaults, loadFont, deleteCertificate, saveCertificate, savePdf, printCertificate, type Certificate, type CertificateDefaults, type Doctor, type Values } from "./model";
 import { renderCertificate, type Placement } from "./print";
 
+function todayLocalIso() {
+  const today = new Date();
+  const month = String(today.getMonth() + 1).padStart(2, "0");
+  const day = String(today.getDate()).padStart(2, "0");
+  return `${today.getFullYear()}-${month}-${day}`;
+}
+
 const sections: { label: string; description: string; groups: FieldGroup[] }[] = [
   {
     label: "Personal information", description: "Identity, dates, and address",
@@ -26,7 +33,7 @@ const sections: { label: string; description: string; groups: FieldGroup[] }[] =
       { title: "Maternal condition", sections: ["19c"] },
       { title: "External cause and autopsy", sections: ["19d", "20"] },
       { title: "Attendance", sections: ["21a", "21b"] },
-      { title: "Certification of death", sections: ["22"], doctorPicker: true },
+      { title: "Attendant certification and review", sections: ["22"] },
     ],
   },
   {
@@ -42,6 +49,7 @@ const sections: { label: string; description: string; groups: FieldGroup[] }[] =
     groups: [
       { title: "Informant", sections: ["26"] },
       { title: "Prepared by", sections: ["27"] },
+      { title: "Registered at the office of the civil registrar", sections: ["29"] },
     ],
   },
 ];
@@ -151,9 +159,30 @@ export function App() {
   }
 
   function open(record?: Certificate) {
-    savedValues.current = record?.values ?? { ...defaults, age_band: "auto", certifier_attended: "X" };
+    const { attendant_name, attendant_address, ...certificateDefaults } = defaults;
+    const initialValues: Values = record ? { ...record.values } : {
+      ...certificateDefaults,
+      certifier_name: attendant_name,
+      attendant_address,
+      age_band: "auto",
+      certifier_attended: "X",
+      review_date: todayLocalIso(),
+      preparer_date: todayLocalIso(),
+      date_registrar_date: todayLocalIso(),
+    };
+    if (record) {
+      if (!("attendant_address" in initialValues)) {
+        initialValues.attendant_address = [initialValues.certifier_address, initialValues.certifier_address_line_2]
+          .map((part) => part?.trim())
+          .filter(Boolean)
+          .join(" ");
+      }
+      delete initialValues.certifier_address;
+      delete initialValues.certifier_address_line_2;
+    }
+    savedValues.current = initialValues;
     setId(record?.id ?? null);
-    setValues(record?.values ?? { ...defaults, age_band: "auto", certifier_attended: "X" });
+    setValues(initialValues);
     setStage(0);
     setLines([]);
     setPreviewErrors([]);
@@ -342,7 +371,7 @@ export function App() {
               <p className="small">{selection.description}</p>
             </header>
             <div className="stageFields">
-              <CertificateFields groups={selection.groups} doctors={doctors} values={values} disabled={busy} onChange={change} />
+              <CertificateFields groups={selection.groups} values={values} disabled={busy} onChange={change} />
               <div className="formActions">
                 <Button className="stageNext" disabled={busy} onClick={() => lastStage ? showPreview(true) : setStage(stage + 1)}>
                   {lastStage ? <><Printer size={16} /> Review certificate</> : <>Next <ArrowRight size={16} /></>}
@@ -359,7 +388,7 @@ export function App() {
 
       <PreviewDialog dialog={review} lines={lines} hasScan={hasScan} errors={visibleErrors} status={status} busy={busy}
         onPrint={saveAndPrint} finalReview={finalReview} canSave={desktop && dirty && !busy && formErrors.length === 0} onSave={save}
-        canExport={desktop && Boolean(font) && !busy && lines.length > 0 && formErrors.length === 0} onExport={exportPdf} />
+        canExport={desktop && Boolean(font) && !busy && lines.length > 0 && formErrors.length === 0 && previewErrors.length === 0} onExport={exportPdf} />
     </main>}
     <dialog ref={unsavedDialog} className="confirmationDialog" aria-labelledby="unsaved-title"
       onCancel={(event) => { if (busy) event.preventDefault(); }}>

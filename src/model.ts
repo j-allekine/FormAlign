@@ -77,6 +77,10 @@ export interface CertificateDefaults {
   death_place: string;
   preparer_name: string;
   preparer_title: string;
+  registrar_name: string;
+  registrar_title: string;
+  attendant_name: string;
+  attendant_address: string;
   certifier_title: string;
 }
 
@@ -87,7 +91,8 @@ export interface Doctor {
 
 export const emptyDefaults: CertificateDefaults = {
   province: "", city_municipality: "", death_place: "", preparer_name: "", preparer_title: "",
-  certifier_title: "Attending Physician",
+  registrar_name: "", registrar_title: "",
+  attendant_name: "", attendant_address: "", certifier_title: "Attending Physician",
 };
 
 export function loadDefaults() {

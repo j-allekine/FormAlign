@@ -10,14 +10,17 @@
   "pages": [
     {
       "page": 1,
-      "width": 595,
-      "height": 841,
+      "width": 612,
+      "height": 936,
+      "scan_width_pt": 595,
+      "scan_height_pt": 841,
       "side": "front"
     }
   ],
-  "calibration_status": "Front-page alignment approved by the user on their printer.",
+  "calibration_status": "Existing field coordinates remain calibrated from the user's scan. The original scan is cropped at A4 height; the output page is extended to legal size for the section 29 date line.",
   "coverage_notes": [
-    "Sections 28 and 29 are intentionally excluded from data entry and printing.",
+    "Section 28 remains excluded. Section 29 name, title, and date are included.",
+    "The source scan ends before the section 29 date line; the page uses legal size to include it.",
     "The reverse side, including sections 14–19a, was not supplied.",
     "Signature areas are mapped for reference and excluded from printing by default.",
     "Each box describes a usable placement area. The text baseline depends on the chosen font and size.",
@@ -254,7 +257,7 @@
       "page": 1,
       "printable": true,
       "box": {
-        "x": 327.5,
+      "x": 326.0,
         "y": 173.5,
         "width": 24.0,
         "height": 18.5
@@ -262,7 +265,7 @@
       "print_layout": {
         "font_size_pt": 10,
         "alignment": "left",
-        "anchor_x_pt": 327.5,
+      "anchor_x_pt": 326.0,
         "baseline_y_pt": 187.083740234375,
         "usable_width_pt": 24.0
       }
@@ -1105,7 +1108,7 @@
     {
       "id": "certifier_name",
       "section": "22",
-      "label": "Certifier name in print",
+      "label": "Attendant",
       "type": "text",
       "page": 1,
       "printable": true,
@@ -1126,7 +1129,7 @@
     {
       "id": "certifier_title",
       "section": "22",
-      "label": "Certifier title or position",
+      "label": "Attendant title",
       "type": "text",
       "page": 1,
       "printable": true,
@@ -1147,7 +1150,7 @@
     {
       "id": "certifier_address",
       "section": "22",
-      "label": "Certifier address",
+      "label": "Attendant address",
       "type": "text",
       "page": 1,
       "printable": true,
@@ -1168,7 +1171,7 @@
     {
       "id": "certifier_address_line_2",
       "section": "22",
-      "label": "Certifier address continuation",
+      "label": "Attendant address continuation",
       "type": "text",
       "page": 1,
       "printable": true,
@@ -1189,7 +1192,7 @@
     {
       "id": "certifier_date",
       "section": "22",
-      "label": "Certification date",
+      "label": "Attendant certification date",
       "type": "date",
       "page": 1,
       "printable": true,
@@ -1224,7 +1227,7 @@
     {
       "id": "reviewer_name",
       "section": "22",
-      "label": "Reviewed by name",
+      "label": "Reviewed by",
       "type": "text",
       "page": 1,
       "printable": true,
@@ -1245,7 +1248,7 @@
     {
       "id": "review_date",
       "section": "22",
-      "label": "Review date",
+      "label": "Date",
       "type": "date",
       "page": 1,
       "printable": true,
@@ -1406,7 +1409,7 @@
     {
       "id": "informant_name",
       "section": "26",
-      "label": "Informant name in print",
+      "label": "Informant name",
       "type": "text",
       "page": 1,
       "printable": true,
@@ -1504,7 +1507,7 @@
     {
       "id": "preparer_name",
       "section": "27",
-      "label": "Preparer name in print",
+      "label": "Prepared by",
       "type": "text",
       "page": 1,
       "printable": true,
@@ -1525,7 +1528,7 @@
     {
       "id": "preparer_title",
       "section": "27",
-      "label": "Preparer title or position",
+      "label": "Prepared by title",
       "type": "text",
       "page": 1,
       "printable": true,
@@ -1561,6 +1564,69 @@
         "alignment": "center",
         "anchor_x_pt": 463.25,
         "baseline_y_pt": 762.46630859375,
+        "usable_width_pt": 222.5
+      }
+    },
+    {
+      "id": "registrar_name",
+      "section": "29",
+      "label": "Name in print",
+      "type": "text",
+      "page": 1,
+      "printable": true,
+      "box": {
+        "x": 385.0,
+        "y": 811.0,
+        "width": 190.5,
+        "height": 9.5
+      },
+      "print_layout": {
+        "font_size_pt": 11,
+        "alignment": "center",
+        "anchor_x_pt": 479.25,
+        "baseline_y_pt": 819.96630859375,
+        "usable_width_pt": 190.5
+      }
+    },
+    {
+      "id": "registrar_title",
+      "section": "29",
+      "label": "Title or position",
+      "type": "text",
+      "page": 1,
+      "printable": true,
+      "box": {
+        "x": 392.5,
+        "y": 828.0,
+        "width": 183.0,
+        "height": 9.5
+      },
+      "print_layout": {
+        "font_size_pt": 11,
+        "alignment": "center",
+        "anchor_x_pt": 483.0,
+        "baseline_y_pt": 836.96630859375,
+        "usable_width_pt": 183.0
+      }
+    },
+    {
+      "id": "registrar_date",
+      "section": "29",
+      "label": "Date",
+      "type": "date",
+      "page": 1,
+      "printable": true,
+      "box": {
+        "x": 353.0,
+        "y": 844.5,
+        "width": 222.5,
+        "height": 10.0
+      },
+      "print_layout": {
+        "font_size_pt": 11,
+        "alignment": "center",
+        "anchor_x_pt": 463.25,
+        "baseline_y_pt": 853.46630859375,
         "usable_width_pt": 222.5
       }
     }
