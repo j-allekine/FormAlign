@@ -1,6 +1,6 @@
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { useEffect, useRef, useState } from "react";
-import { ArrowLeft, ArrowRight, ChevronLeft, ChevronRight, FilePlus2, FolderOpen, Trash2, Printer, Search, Settings as SettingsIcon } from "lucide-react";
+import { ArrowLeft, ArrowRight, BookOpen, ChevronLeft, ChevronRight, FilePlus2, FolderOpen, Trash2, Printer, Search, Settings as SettingsIcon } from "lucide-react";
 import { Button } from "./components/ui/button";
 import { CertificateFields, type FieldGroup } from "./CertificateFields";
 import { ageLabel, deathDateLabel, recordName, recordDeathDate, validateCertificate } from "./certificateValues";
@@ -282,9 +282,17 @@ export function App() {
 
   const selection = sections[stage];
   const lastStage = stage === sections.length - 1;
-  const results = records.filter(({ values: item }) =>
-    [item.first_name, item.middle_name, item.last_name, deathDateLabel(item)]
-      .filter(Boolean).join(" ").toLowerCase().includes(query.trim().toLowerCase()));
+  const searchTerm = query.trim().toLowerCase();
+  const numericDateSearch = /^[\d\s./-]+$/.test(searchTerm) && /\d/.test(searchTerm);
+  const results = records.filter(({ values: item }) => {
+    const dates = [deathDateLabel(item), recordDeathDate(item), item.date_death_date, item.death_date]
+      .filter(Boolean);
+    const searchableText = [item.first_name, item.middle_name, item.last_name, ...dates]
+      .filter(Boolean).join(" ").toLowerCase();
+    const numericDates = dates.map((date) => date.replace(/\D/g, "")).join(" ");
+    return searchableText.includes(searchTerm) ||
+      (numericDateSearch && numericDates.includes(searchTerm.replace(/\D/g, "")));
+  });
   const pageSize = 10;
   const pageCount = Math.max(1, Math.ceil(results.length / pageSize));
   const currentPage = Math.min(page, pageCount);
@@ -296,6 +304,11 @@ export function App() {
   const title = [values.first_name, values.last_name].filter(Boolean).join(" ") || "New certificate";
 
   return <div className="app">
+    <aside className="verseBanner" aria-label="Scripture for work">
+      <span className="verseIcon" aria-hidden="true"><BookOpen size={19} strokeWidth={1.8} /></span>
+      <blockquote className="verseQuote">“Whatever you do, work heartily, as for the Lord and not for men.”</blockquote>
+      <cite className="verseReference">Colossians 3:23 <span>ESV</span></cite>
+    </aside>
     {screen === "settings" ? <Settings defaults={defaults} doctors={doctors} onDefaults={setDefaults} onDoctors={setDoctors} onBack={goHome} />
       : !editing ? <main className="home">
       <header className="homeHeader">

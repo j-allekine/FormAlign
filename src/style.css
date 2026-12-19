@@ -13,6 +13,25 @@
 body { margin: 0; }
 button { cursor: pointer; }
 .app { height: 100dvh; display: grid; grid-template-rows: auto minmax(0, 1fr); overflow: hidden; }
+.verseBanner {
+  min-height: 42px; box-sizing: border-box;
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  flex-wrap: wrap; text-align: center;
+  padding: 5px clamp(14px, 3vw, 40px);
+}
+.verseIcon {
+  width: 28px; height: 28px; flex: 0 0 28px; display: grid; place-items: center;
+  border: 1px solid #dfe6e1; border-radius: 50%; background: transparent; color: #7d7564;
+}
+.verseQuote {
+  margin: 0; color: #465d57; font-family: Georgia, "Palatino Linotype", "Book Antiqua", serif;
+  font-size: 13.5px; font-style: italic; line-height: 1.35; letter-spacing: .005em;
+}
+.verseReference {
+  color: #536b65; font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  font-size: 11px; font-style: normal; font-weight: 600; letter-spacing: .015em; white-space: nowrap;
+}
+.verseReference span { color: #647771; font-weight: 500; }
 .top {
   min-height: 58px;
   padding: 0 clamp(16px, 3vw, 40px);
@@ -38,7 +57,7 @@ h2 { font-size: 17px; font-weight: 700; }
   grid-template-rows: auto auto auto;
   gap: 16px;
   min-height: 0;
-  overflow: visible;
+  overflow: auto;
 }
 .homeHeader { display: grid; gap: 14px; }
 .search {
@@ -231,6 +250,7 @@ h2 { font-size: 17px; font-weight: 700; }
 .zoomTools { display: flex; align-items: center; gap: 4px; }
 .zoomTools button { min-height: 32px; height: 34px; padding-inline: 9px; font-size: 13px; }
 .zoomPercent { min-width: 4ch; text-align: center; font-variant-numeric: tabular-nums; font-size: 13px; color: #334f4b; }
+.zoomHint { margin-left: 4px; color: var(--muted); font-size: 11px; white-space: nowrap; }
 .reviewScroll { min-height: 0; overflow: auto; background: #dfe8e5; }
 .reviewCanvas {
   box-sizing: border-box; width: max-content; min-width: 100%; min-height: 100%;
@@ -244,6 +264,7 @@ h2 { font-size: 17px; font-weight: 700; }
 @media (max-width: 580px) {
   .editorBody { grid-template-columns: minmax(0, 1fr) 132px; }
   .preview { top: 8px; }
+  .zoomHint { display: none; }
   .certificateGrid, .ageGrid { grid-template-columns: minmax(0, 1fr); }
   .certificateGrid > .field { grid-column: 1 / -1; }
   .reviewHeader { grid-template-columns: 1fr auto; }
@@ -263,6 +284,7 @@ h2 { font-size: 17px; font-weight: 700; }
 .settingsScroll { overflow: auto; padding: 18px var(--gutter); }
 .settingsPanels { display: grid; gap: 16px; max-width: 900px; margin-inline: auto; }
 .settingsPanels .fields { max-width: none; }
+.scriptureNotice { max-width: 900px; margin: 16px auto 4px; font-size: 11px; line-height: 1.45; }
 .settingsDefaults { min-width: 0; margin: 0; padding: 0; border: 0; }
 .settingsSubsection { padding-top: 15px; }
 .settingsSubsection + .settingsSubsection { margin-top: 17px; border-top: 1px solid var(--border); }
@@ -354,13 +376,7 @@ h2 { font-size: 17px; font-weight: 700; }
   .certificateGrid > .listedField.fieldThird, .certificateGrid > .radioField.fieldThird { grid-column: 1 / -1; }
 }
 
-.app { grid-template-rows: minmax(0, 1fr); }
-.app:has(> .home) {
-  display: block;
-  height: auto;
-  min-height: 100dvh;
-  overflow: visible;
-}
+.app { grid-template-rows: auto minmax(0, 1fr); }
 .home { grid-template-rows: auto auto auto; align-content: start; padding-top: 28px; }
 .homeActions { display: flex; gap: 8px; }
 .recordsScroll { max-height: none; overflow: visible; }
@@ -380,6 +396,17 @@ h2 { font-size: 17px; font-weight: 700; }
 .recordActions { display: flex; align-items: center; gap: 4px; }
 .iconAction { width: 36px; height: 36px; padding: 0; }
 .deleteAction { color: #9d3939; }
+@media (max-width: 640px) {
+  .verseBanner { justify-content: center; gap: 9px; padding-inline: 12px; }
+  .verseIcon { width: 26px; height: 26px; flex-basis: 26px; }
+  .verseQuote { font-size: 13px; }
+  .verseReference { font-size: 10px; }
+}
+@media (max-width: 400px) {
+  .verseBanner { justify-content: center; }
+  .verseQuote { font-size: 12.5px; }
+  .verseReference { white-space: normal; }
+}
 @media (max-width: 520px) {
   .tableFooter { align-items: flex-start; flex-direction: column; }
   .pagination { align-self: flex-end; }

@@ -6,3 +6,4 @@ src-tauri/gen/
 *.db
 .env*
 public/certificate-scan.png
+tmp/

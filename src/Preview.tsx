@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type WheelEvent as ReactWheelEvent } from "react";
 import { ArrowLeft, Maximize2, Minus, Plus, Printer, Save, X } from "lucide-react";
 import { Button } from "./components/ui/button";
 import { page } from "./model";
@@ -78,6 +78,30 @@ export function PreviewDialog({ dialog, lines, hasScan, errors, status, busy, fi
     viewport.current?.scrollTo({ top: 0, left: 0 });
   }
 
+  function handlePreviewWheel(event: ReactWheelEvent<HTMLDivElement>) {
+    if (!event.ctrlKey && !event.metaKey) return;
+    event.preventDefault();
+
+    const viewportElement = viewport.current;
+    const paper = viewportElement?.querySelector<HTMLElement>(".paper");
+    const oldPaperBounds = paper?.getBoundingClientRect();
+    const nextPercent = Math.max(25, Math.min(250, percent + (event.deltaY < 0 ? 10 : -10)));
+    if (nextPercent === percent) return;
+
+    const pointerX = event.clientX;
+    const pointerY = event.clientY;
+    const pageX = oldPaperBounds ? (pointerX - oldPaperBounds.left) / oldPaperBounds.width : 0.5;
+    const pageY = oldPaperBounds ? (pointerY - oldPaperBounds.top) / oldPaperBounds.height : 0;
+    setZoom(nextPercent);
+
+    requestAnimationFrame(() => {
+      const newPaperBounds = viewport.current?.querySelector<HTMLElement>(".paper")?.getBoundingClientRect();
+      if (!viewport.current || !newPaperBounds || !oldPaperBounds) return;
+      viewport.current.scrollLeft += newPaperBounds.left + pageX * newPaperBounds.width - pointerX;
+      viewport.current.scrollTop += newPaperBounds.top + pageY * newPaperBounds.height - pointerY;
+    });
+  }
+
   return <dialog ref={dialog} className="review" aria-labelledby="review-title"
     onCancel={(event) => { if (busy) event.preventDefault(); }}
     onClose={() => zoomTo("page")}>
@@ -90,11 +114,16 @@ export function PreviewDialog({ dialog, lines, hasScan, errors, status, busy, fi
           <Button variant="ghost" aria-label="Zoom out" disabled={percent <= 25} onClick={() => zoomTo(Math.max(25, percent - 25))}><Minus size={16} /></Button>
           <output className="zoomPercent" aria-label="Preview zoom percentage">{percent}%</output>
           <Button variant="ghost" aria-label="Zoom in" disabled={percent >= 250} onClick={() => zoomTo(Math.min(250, percent + 25))}><Plus size={16} /></Button>
+          <span className="zoomHint" aria-hidden="true">Ctrl + scroll</span>
         </div>
         <Button variant="ghost" aria-label="Close print preview" disabled={busy} onClick={() => dialog.current?.close()}><X size={20} /></Button>
       </header>
       <div className="reviewContent">
-      <div className="reviewScroll" ref={viewport}>
+      <div className="reviewScroll" ref={viewport}
+        onWheel={handlePreviewWheel}
+        aria-label="Certificate preview. Hold Ctrl and scroll to zoom; scroll normally to move through the page."
+        title="Hold Ctrl and scroll over the page to zoom">
+        <span className="sr-only">Hold Ctrl and scroll over the page to zoom. Scroll normally to move through the page.</span>
         <div className="reviewCanvas">
           <div className="paper" style={{ width: paperWidth }}><CertificateSheet lines={lines} hasScan={hasScan} /></div>
           <PreviewIssues errors={errors} hasScan={hasScan} />
