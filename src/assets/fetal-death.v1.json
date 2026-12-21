@@ -1,0 +1,2109 @@
+{
+  "id": "fetal-death-v1",
+  "form": "Municipal Form No. 103A (Revised January 2007)",
+  "source": "fetal death scanned.pdf",
+  "coordinate_system": {
+    "units": "PDF points (1/72 inch)",
+    "origin": "top-left",
+    "x_direction": "right",
+    "y_direction": "down"
+  },
+  "pages": [
+    {
+      "page": 1,
+      "width": 612,
+      "height": 936,
+      "scan_width_pt": 612,
+      "scan_height_pt": 936,
+      "scan_src": "/fetal-death-scan.png",
+      "side": "front"
+    }
+  ],
+  "calibration_status": "Coordinates are mapped from the supplied scan and digitally reviewed. Verify with a plain-paper print before operational use.",
+  "coverage_notes": [
+    "One scanned page supplied; the PDF is a flat scan, not a fillable AcroForm.",
+    "Boxes are usable text areas; print_layout baselines and widths drive placement.",
+    "Signature lines are intentionally not populated by the sample.",
+    "Conditional Other fields reuse their section area and should only be enabled when Other is selected.",
+    "For multiple births, item 5b is applicable; the sample is a single delivery and leaves it empty.",
+    "The office-use coding boxes at the bottom are excluded from normal data entry."
+  ],
+  "print_defaults": {
+    "font": "Courier New Bold",
+    "case": "uppercase",
+    "font_size_pt": 11
+  },
+  "sample_values": {
+    "province": "BULACAN",
+    "city_municipality": "SAN MIGUEL",
+    "registry_number": "FD-2026-0142",
+    "fetus_first_name": "Alessandra Sofia",
+    "fetus_middle_name": "Villanueva",
+    "fetus_last_name": "Montemayor",
+    "fetus_sex": "FEMALE",
+    "delivery_day": "14",
+    "delivery_month": "DECEMBER",
+    "delivery_year": "2026",
+    "delivery_place_address": "DISTRICT HOSPITAL",
+    "delivery_place_city_municipality": "SAN MIGUEL",
+    "delivery_place_province": "BULACAN",
+    "delivery_type": "SINGLE",
+    "delivery_method": "NORMAL SPONTANEOUS VERTEX",
+    "birth_order": "THIRD",
+    "fetus_weight_grams": "2850",
+    "mother_maiden_first_name": "Mariana Isabella",
+    "mother_maiden_middle_name": "De Los Reyes",
+    "mother_maiden_last_name": "Villanueva",
+    "mother_citizenship": "FILIPINO",
+    "mother_religion": "ROMAN CATHOLIC",
+    "mother_occupation": "TEACHER",
+    "mother_age_at_delivery_years": "28",
+    "mother_children_born_alive_total": "2",
+    "mother_children_still_living": "2",
+    "mother_children_born_alive_now_dead": "0",
+    "mother_residence_address": "12 SAMPAGUITA ST, SAN ROQUE",
+    "mother_residence_city_municipality": "SAN MIGUEL",
+    "mother_residence_province": "BULACAN",
+    "mother_residence_country": "PHILIPPINES",
+    "father_first_name": "Fernando Gabriel",
+    "father_middle_name": "Dela Cruz",
+    "father_last_name": "Montemayor",
+    "father_citizenship": "FILIPINO",
+    "father_religion": "ROMAN CATHOLIC",
+    "father_occupation": "FARMER",
+    "father_age_at_delivery_years": "31",
+    "parents_marriage_month": "MAY",
+    "parents_marriage_day": "22",
+    "parents_marriage_year": "2021",
+    "parents_marriage_city_municipality": "SAN MIGUEL",
+    "parents_marriage_province": "BULACAN",
+    "parents_marriage_country": "PHILIPPINES",
+    "cause_fetus_main": "ACUTE PLACENTAL ABRUPTION",
+    "cause_fetus_other": "FETAL HYPOXIA",
+    "cause_maternal_main_affecting_fetus": "SEVERE PREECLAMPSIA",
+    "cause_maternal_other_affecting_fetus": "MATERNAL HYPERTENSION",
+    "cause_other_relevant_circumstances": "PRENATAL CARE RECEIVED",
+    "fetus_died_timing": "X",
+    "pregnancy_length_weeks": "38",
+    "attendant_type": "PHYSICIAN",
+    "attendant_attended_death": "X",
+    "fetal_death_time": "6:42 AM",
+    "attendant_name": "Dr. Luciana P. Manalansan",
+    "attendant_title": "ATTENDING PHYSICIAN",
+    "attendant_address": "SAN MIGUEL DISTRICT HOSPITAL",
+    "attendant_certification_date": "12/14/2026",
+    "reviewer_name": "Dr. Emmanuel R. Villafuerte",
+    "reviewer_date": "12/14/2026",
+    "corpse_disposal": "BURIAL",
+    "burial_cremation_permit_number": "BCP-2026-0418",
+    "burial_cremation_permit_date_issued": "12/14/2026",
+    "autopsy": "NO",
+    "cemetery_crematory_name_address": "SAN MIGUEL MEMORIAL PARK, BRGY SAN ROQUE",
+    "informant_name": "Mariana Isabella V. Montemayor",
+    "informant_relationship": "MOTHER",
+    "informant_address": "12 SAMPAGUITA ST, SAN MIGUEL, BULACAN",
+    "informant_date": "12/14/2026",
+    "preparer_name": "J. ALLEKINE",
+    "preparer_title": "CIVIL REGISTRY STAFF",
+    "preparer_date": "12/14/2026",
+    "received_by_name": "M. RAMOS",
+    "received_by_title": "RECORDS CLERK",
+    "received_by_date": "12/14/2026",
+    "registrar_name": "A. DELA CRUZ",
+    "registrar_title": "CIVIL REGISTRAR",
+    "registrar_date": "12/14/2026"
+  },
+  "fields": [
+    {
+      "id": "province",
+      "section": "Province",
+      "label": "Province",
+      "type": "text",
+      "input_type": "text",
+      "page": 1,
+      "printable": true,
+      "box": {
+        "x": 108,
+        "y": 75,
+        "width": 287,
+        "height": 12
+      },
+      "print_layout": {
+        "font_size_pt": 11,
+        "alignment": "left",
+        "anchor_x_pt": 110,
+        "baseline_y_pt": 86,
+        "usable_width_pt": 283,
+        "min_font_size_pt": 8
+      }
+    },
+    {
+      "id": "city_municipality",
+      "section": "City/Municipality",
+      "label": "City/Municipality",
+      "type": "text",
+      "input_type": "text",
+      "page": 1,
+      "printable": true,
+      "box": {
+        "x": 143,
+        "y": 90,
+        "width": 252,
+        "height": 12
+      },
+      "print_layout": {
+        "font_size_pt": 11,
+        "alignment": "left",
+        "anchor_x_pt": 145,
+        "baseline_y_pt": 101,
+        "usable_width_pt": 248,
+        "min_font_size_pt": 8
+      }
+    },
+    {
+      "id": "registry_number",
+      "section": "Registry",
+      "label": "Registry No.",
+      "type": "text",
+      "input_type": "text",
+      "page": 1,
+      "printable": true,
+      "box": {
+        "x": 407,
+        "y": 78,
+        "width": 178,
+        "height": 30
+      },
+      "print_layout": {
+        "font_size_pt": 14,
+        "alignment": "center",
+        "anchor_x_pt": 496,
+        "baseline_y_pt": 100,
+        "usable_width_pt": 172,
+        "min_font_size_pt": 8
+      }
+    },
+    {
+      "id": "fetus_first_name",
+      "section": "1",
+      "label": "1 Name - First",
+      "type": "text",
+      "input_type": "text",
+      "page": 1,
+      "printable": true,
+      "box": {
+        "x": 79.2,
+        "y": 119.25,
+        "width": 183.93,
+        "height": 12
+      },
+      "print_layout": {
+        "font_size_pt": 11,
+        "alignment": "center",
+        "anchor_x_pt": 171.16,
+        "baseline_y_pt": 130.25,
+        "usable_width_pt": 182.43,
+        "min_font_size_pt": 8
+      }
+    },
+    {
+      "id": "fetus_middle_name",
+      "section": "1",
+      "label": "1 Name - Middle",
+      "type": "text",
+      "input_type": "text",
+      "page": 1,
+      "printable": true,
+      "box": {
+        "x": 263.78,
+        "y": 119.25,
+        "width": 113.89,
+        "height": 12
+      },
+      "print_layout": {
+        "font_size_pt": 11,
+        "alignment": "center",
+        "anchor_x_pt": 320.73,
+        "baseline_y_pt": 130.25,
+        "usable_width_pt": 112.39,
+        "min_font_size_pt": 8
+      }
+    },
+    {
+      "id": "fetus_last_name",
+      "section": "1",
+      "label": "1 Name - Last",
+      "type": "text",
+      "input_type": "text",
+      "page": 1,
+      "printable": true,
+      "box": {
+        "x": 378.33,
+        "y": 119.25,
+        "width": 183.92,
+        "height": 12
+      },
+      "print_layout": {
+        "font_size_pt": 11,
+        "alignment": "center",
+        "anchor_x_pt": 470.29,
+        "baseline_y_pt": 130.25,
+        "usable_width_pt": 182.42,
+        "min_font_size_pt": 8
+      }
+    },
+    {
+      "id": "fetus_sex",
+      "section": "2",
+      "label": "2 Sex",
+      "type": "text",
+      "input_type": "choice",
+      "page": 1,
+      "printable": true,
+      "box": {
+        "x": 78,
+        "y": 139,
+        "width": 199,
+        "height": 27
+      },
+      "print_layout": {
+        "font_size_pt": 11,
+        "alignment": "center",
+        "anchor_x_pt": 177.5,
+        "baseline_y_pt": 158,
+        "usable_width_pt": 193,
+        "min_font_size_pt": 8
+      }
+    },
+    {
+      "id": "delivery_day",
+      "section": "3",
+      "label": "3 Date of delivery - Day",
+      "type": "text",
+      "input_type": "date",
+      "page": 1,
+      "printable": true,
+      "box": {
+        "x": 368.51,
+        "y": 148.71,
+        "width": 41.89,
+        "height": 12
+      },
+      "print_layout": {
+        "font_size_pt": 11,
+        "alignment": "center",
+        "anchor_x_pt": 389.45,
+        "baseline_y_pt": 159.71,
+        "usable_width_pt": 40.39,
+        "min_font_size_pt": 8
+      }
+    },
+    {
+      "id": "delivery_month",
+      "section": "3",
+      "label": "3 Date of delivery - Month",
+      "type": "text",
+      "input_type": "date",
+      "page": 1,
+      "printable": true,
+      "box": {
+        "x": 418.91,
+        "y": 148.71,
+        "width": 103.42,
+        "height": 12
+      },
+      "print_layout": {
+        "font_size_pt": 11,
+        "alignment": "center",
+        "anchor_x_pt": 470.62,
+        "baseline_y_pt": 159.71,
+        "usable_width_pt": 101.92,
+        "min_font_size_pt": 8
+      }
+    },
+    {
+      "id": "delivery_year",
+      "section": "3",
+      "label": "3 Date of delivery - Year",
+      "type": "text",
+      "input_type": "date",
+      "page": 1,
+      "printable": true,
+      "box": {
+        "x": 514.47,
+        "y": 148.71,
+        "width": 39.27,
+        "height": 12
+      },
+      "print_layout": {
+        "font_size_pt": 11,
+        "alignment": "center",
+        "anchor_x_pt": 534.76,
+        "baseline_y_pt": 159.71,
+        "usable_width_pt": 37.96,
+        "min_font_size_pt": 8
+      }
+    },
+    {
+      "id": "delivery_place_address",
+      "section": "4",
+      "label": "4 Place of delivery - Address",
+      "type": "text",
+      "input_type": "text",
+      "page": 1,
+      "printable": true,
+      "box": {
+        "x": 145.96,
+        "y": 177.51,
+        "width": 143.35,
+        "height": 12
+      },
+      "print_layout": {
+        "font_size_pt": 11,
+        "alignment": "center",
+        "anchor_x_pt": 217.64,
+        "baseline_y_pt": 188.51,
+        "usable_width_pt": 141.85,
+        "min_font_size_pt": 8
+      }
+    },
+    {
+      "id": "delivery_place_city_municipality",
+      "section": "4",
+      "label": "4 Place of delivery - City/Municipality",
+      "type": "text",
+      "input_type": "text",
+      "page": 1,
+      "printable": true,
+      "box": {
+        "x": 294.55,
+        "y": 177.51,
+        "width": 110.61,
+        "height": 12
+      },
+      "print_layout": {
+        "font_size_pt": 11,
+        "alignment": "center",
+        "anchor_x_pt": 349.85,
+        "baseline_y_pt": 188.51,
+        "usable_width_pt": 109.11,
+        "min_font_size_pt": 8
+      }
+    },
+    {
+      "id": "delivery_place_province",
+      "section": "4",
+      "label": "4 Place of delivery - Province",
+      "type": "text",
+      "input_type": "text",
+      "page": 1,
+      "printable": true,
+      "box": {
+        "x": 411.05,
+        "y": 177.51,
+        "width": 141.39,
+        "height": 12
+      },
+      "print_layout": {
+        "font_size_pt": 11,
+        "alignment": "center",
+        "anchor_x_pt": 481.75,
+        "baseline_y_pt": 188.51,
+        "usable_width_pt": 139.89,
+        "min_font_size_pt": 8
+      }
+    },
+    {
+      "id": "delivery_type",
+      "section": "5a",
+      "label": "5a Type of delivery",
+      "type": "text",
+      "input_type": "choice",
+      "page": 1,
+      "printable": true,
+      "box": {
+        "x": 79.2,
+        "y": 208.27,
+        "width": 250.04,
+        "height": 12
+      },
+      "print_layout": {
+        "font_size_pt": 11,
+        "alignment": "center",
+        "anchor_x_pt": 204.22,
+        "baseline_y_pt": 219.27,
+        "usable_width_pt": 248.54,
+        "min_font_size_pt": 8,
+        "overflow_right": {
+          "width_pt": 18,
+          "only_if_empty": "fetus_multiple_delivery_order"
+        }
+      }
+    },
+    {
+      "id": "delivery_type_other",
+      "section": "5a",
+      "label": "5a Other delivery type",
+      "type": "text",
+      "input_type": "conditional",
+      "page": 1,
+      "printable": true,
+      "box": {
+        "x": 79.2,
+        "y": 208.27,
+        "width": 250.04,
+        "height": 12
+      },
+      "print_layout": {
+        "font_size_pt": 11,
+        "alignment": "center",
+        "anchor_x_pt": 204.22,
+        "baseline_y_pt": 219.27,
+        "usable_width_pt": 248.54,
+        "min_font_size_pt": 8,
+        "overflow_right": {
+          "width_pt": 18,
+          "only_if_empty": "fetus_multiple_delivery_order"
+        }
+      },
+      "condition": "conditional"
+    },
+    {
+      "id": "fetus_multiple_delivery_order",
+      "section": "5b",
+      "label": "5b Multiple delivery order",
+      "type": "text",
+      "input_type": "choice",
+      "page": 1,
+      "printable": true,
+      "box": {
+        "x": 335.13,
+        "y": 208.27,
+        "width": 248.72,
+        "height": 12
+      },
+      "print_layout": {
+        "font_size_pt": 11,
+        "alignment": "center",
+        "anchor_x_pt": 459.49,
+        "baseline_y_pt": 219.27,
+        "usable_width_pt": 247.22,
+        "min_font_size_pt": 8
+      },
+      "condition": "multiple only"
+    },
+    {
+      "id": "delivery_method",
+      "section": "5c",
+      "label": "5c Method of delivery",
+      "type": "text",
+      "input_type": "choice",
+      "page": 1,
+      "printable": true,
+      "box": {
+        "x": 79.85,
+        "y": 239.04,
+        "width": 232.15,
+        "height": 12
+      },
+      "print_layout": {
+        "font_size_pt": 11,
+        "alignment": "left",
+        "anchor_x_pt": 81.85,
+        "baseline_y_pt": 250.04,
+        "usable_width_pt": 228.65,
+        "min_font_size_pt": 8
+      }
+    },
+    {
+      "id": "delivery_method_other",
+      "section": "5c",
+      "label": "5c Other method",
+      "type": "text",
+      "input_type": "conditional",
+      "page": 1,
+      "printable": true,
+      "box": {
+        "x": 79.85,
+        "y": 239.04,
+        "width": 232.15,
+        "height": 12
+      },
+      "print_layout": {
+        "font_size_pt": 11,
+        "alignment": "left",
+        "anchor_x_pt": 81.85,
+        "baseline_y_pt": 250.04,
+        "usable_width_pt": 228.65,
+        "min_font_size_pt": 8
+      },
+      "condition": "conditional"
+    },
+    {
+      "id": "birth_order",
+      "section": "5d",
+      "label": "5d Birth order",
+      "type": "text",
+      "input_type": "choice",
+      "page": 1,
+      "printable": true,
+      "box": {
+        "x": 320,
+        "y": 239.69,
+        "width": 79.93,
+        "height": 12
+      },
+      "print_layout": {
+        "font_size_pt": 11,
+        "alignment": "center",
+        "anchor_x_pt": 359.965,
+        "baseline_y_pt": 250.69,
+        "usable_width_pt": 78.43,
+        "min_font_size_pt": 8
+      }
+    },
+    {
+      "id": "fetus_weight_grams",
+      "section": "5e",
+      "label": "5e Weight of fetus",
+      "type": "text",
+      "input_type": "number",
+      "page": 1,
+      "printable": true,
+      "box": {
+        "x": 450.33,
+        "y": 239.69,
+        "width": 83.78,
+        "height": 12
+      },
+      "print_layout": {
+        "font_size_pt": 11,
+        "alignment": "center",
+        "anchor_x_pt": 492.22,
+        "baseline_y_pt": 250.69,
+        "usable_width_pt": 82.28,
+        "min_font_size_pt": 8
+      }
+    },
+    {
+      "id": "mother_maiden_first_name",
+      "section": "6",
+      "label": "6 Maiden name - First",
+      "type": "text",
+      "input_type": "text",
+      "page": 1,
+      "printable": true,
+      "box": {
+        "x": 160.36,
+        "y": 265.21999999999997,
+        "width": 140.08,
+        "height": 12
+      },
+      "print_layout": {
+        "font_size_pt": 11,
+        "alignment": "center",
+        "anchor_x_pt": 230.4,
+        "baseline_y_pt": 276.21999999999997,
+        "usable_width_pt": 138.58,
+        "min_font_size_pt": 8
+      }
+    },
+    {
+      "id": "mother_maiden_middle_name",
+      "section": "6",
+      "label": "6 Maiden name - Middle",
+      "type": "text",
+      "input_type": "text",
+      "page": 1,
+      "printable": true,
+      "box": {
+        "x": 301.09,
+        "y": 265.21999999999997,
+        "width": 110.62,
+        "height": 12
+      },
+      "print_layout": {
+        "font_size_pt": 11,
+        "alignment": "center",
+        "anchor_x_pt": 356.4,
+        "baseline_y_pt": 276.21999999999997,
+        "usable_width_pt": 109.12,
+        "min_font_size_pt": 8
+      }
+    },
+    {
+      "id": "mother_maiden_last_name",
+      "section": "6",
+      "label": "6 Maiden name - Last",
+      "type": "text",
+      "input_type": "text",
+      "page": 1,
+      "printable": true,
+      "box": {
+        "x": 412.36,
+        "y": 265.21999999999997,
+        "width": 70.69,
+        "height": 12
+      },
+      "print_layout": {
+        "font_size_pt": 11,
+        "alignment": "center",
+        "anchor_x_pt": 447.71,
+        "baseline_y_pt": 276.21999999999997,
+        "usable_width_pt": 69.19,
+        "min_font_size_pt": 8
+      }
+    },
+    {
+      "id": "mother_citizenship",
+      "section": "7",
+      "label": "7 Mother citizenship",
+      "type": "text",
+      "input_type": "text",
+      "page": 1,
+      "printable": true,
+      "box": {
+        "x": 78,
+        "y": 284,
+        "width": 114,
+        "height": 30
+      },
+      "print_layout": {
+        "font_size_pt": 11,
+        "alignment": "center",
+        "anchor_x_pt": 135,
+        "baseline_y_pt": 304.5,
+        "usable_width_pt": 108,
+        "min_font_size_pt": 8
+      }
+    },
+    {
+      "id": "mother_religion",
+      "section": "8",
+      "label": "8 Mother religion",
+      "type": "text",
+      "input_type": "text",
+      "page": 1,
+      "printable": true,
+      "box": {
+        "x": 192,
+        "y": 284,
+        "width": 132,
+        "height": 30
+      },
+      "print_layout": {
+        "font_size_pt": 11,
+        "alignment": "center",
+        "anchor_x_pt": 258,
+        "baseline_y_pt": 304.5,
+        "usable_width_pt": 126,
+        "min_font_size_pt": 8
+      }
+    },
+    {
+      "id": "mother_occupation",
+      "section": "9",
+      "label": "9 Mother occupation",
+      "type": "text",
+      "input_type": "text",
+      "page": 1,
+      "printable": true,
+      "box": {
+        "x": 324,
+        "y": 284,
+        "width": 134,
+        "height": 30
+      },
+      "print_layout": {
+        "font_size_pt": 11,
+        "alignment": "center",
+        "anchor_x_pt": 391,
+        "baseline_y_pt": 304.5,
+        "usable_width_pt": 128,
+        "min_font_size_pt": 8
+      }
+    },
+    {
+      "id": "mother_age_at_delivery_years",
+      "section": "10",
+      "label": "10 Mother age",
+      "type": "text",
+      "input_type": "number",
+      "page": 1,
+      "printable": true,
+      "box": {
+        "x": 460.8,
+        "y": 299.91,
+        "width": 122.4,
+        "height": 12
+      },
+      "print_layout": {
+        "font_size_pt": 11,
+        "alignment": "center",
+        "anchor_x_pt": 522,
+        "baseline_y_pt": 310.91,
+        "usable_width_pt": 120.9,
+        "min_font_size_pt": 8
+      }
+    },
+    {
+      "id": "mother_children_born_alive_total",
+      "section": "11a",
+      "label": "11a Children born alive",
+      "type": "text",
+      "input_type": "number",
+      "page": 1,
+      "printable": true,
+      "box": {
+        "x": 78,
+        "y": 314,
+        "width": 171,
+        "height": 29
+      },
+      "print_layout": {
+        "font_size_pt": 11,
+        "alignment": "center",
+        "anchor_x_pt": 163.5,
+        "baseline_y_pt": 334,
+        "usable_width_pt": 165,
+        "min_font_size_pt": 8
+      }
+    },
+    {
+      "id": "mother_children_still_living",
+      "section": "11b",
+      "label": "11b Children still living",
+      "type": "text",
+      "input_type": "number",
+      "page": 1,
+      "printable": true,
+      "box": {
+        "x": 249,
+        "y": 314,
+        "width": 167,
+        "height": 29
+      },
+      "print_layout": {
+        "font_size_pt": 11,
+        "alignment": "center",
+        "anchor_x_pt": 332.5,
+        "baseline_y_pt": 334,
+        "usable_width_pt": 161,
+        "min_font_size_pt": 8
+      }
+    },
+    {
+      "id": "mother_children_born_alive_now_dead",
+      "section": "11c",
+      "label": "11c Children born alive now dead",
+      "type": "text",
+      "input_type": "number",
+      "page": 1,
+      "printable": true,
+      "box": {
+        "x": 416,
+        "y": 314,
+        "width": 166,
+        "height": 29
+      },
+      "print_layout": {
+        "font_size_pt": 11,
+        "alignment": "center",
+        "anchor_x_pt": 499,
+        "baseline_y_pt": 334,
+        "usable_width_pt": 160,
+        "min_font_size_pt": 8
+      }
+    },
+    {
+      "id": "mother_residence_address",
+      "section": "12",
+      "label": "12 Residence - Address",
+      "type": "text",
+      "input_type": "text",
+      "page": 1,
+      "printable": true,
+      "box": {
+        "x": 82.47,
+        "y": 353.27,
+        "width": 174.11,
+        "height": 11
+      },
+      "print_layout": {
+        "font_size_pt": 10,
+        "alignment": "left",
+        "anchor_x_pt": 82.47,
+        "baseline_y_pt": 363.27,
+        "usable_width_pt": 172.61,
+        "min_font_size_pt": 8
+      }
+    },
+    {
+      "id": "mother_residence_city_municipality",
+      "section": "12",
+      "label": "12 Residence - City/Municipality",
+      "type": "text",
+      "input_type": "text",
+      "page": 1,
+      "printable": true,
+      "box": {
+        "x": 266.4,
+        "y": 352.27,
+        "width": 95.56,
+        "height": 12
+      },
+      "print_layout": {
+        "font_size_pt": 11,
+        "alignment": "center",
+        "anchor_x_pt": 314.18,
+        "baseline_y_pt": 363.27,
+        "usable_width_pt": 94.06,
+        "min_font_size_pt": 8
+      }
+    },
+    {
+      "id": "mother_residence_province",
+      "section": "12",
+      "label": "12 Residence - Province",
+      "type": "text",
+      "input_type": "text",
+      "page": 1,
+      "printable": true,
+      "box": {
+        "x": 376.36,
+        "y": 352.27,
+        "width": 71.35,
+        "height": 12
+      },
+      "print_layout": {
+        "font_size_pt": 11,
+        "alignment": "center",
+        "anchor_x_pt": 412.04,
+        "baseline_y_pt": 363.27,
+        "usable_width_pt": 69.85,
+        "min_font_size_pt": 8
+      }
+    },
+    {
+      "id": "mother_residence_country",
+      "section": "12",
+      "label": "12 Residence - Country",
+      "type": "text",
+      "input_type": "text",
+      "page": 1,
+      "printable": true,
+      "box": {
+        "x": 450.33,
+        "y": 352.27,
+        "width": 84,
+        "height": 12
+      },
+      "print_layout": {
+        "font_size_pt": 11,
+        "alignment": "center",
+        "anchor_x_pt": 492.33,
+        "baseline_y_pt": 363.27,
+        "usable_width_pt": 82.5,
+        "min_font_size_pt": 8
+      }
+    },
+    {
+      "id": "father_first_name",
+      "section": "13",
+      "label": "13 Father name - First",
+      "type": "text",
+      "input_type": "text",
+      "page": 1,
+      "printable": true,
+      "box": {
+        "x": 156.44,
+        "y": 381.71999999999997,
+        "width": 144.65,
+        "height": 12
+      },
+      "print_layout": {
+        "font_size_pt": 11,
+        "alignment": "center",
+        "anchor_x_pt": 228.76,
+        "baseline_y_pt": 392.71999999999997,
+        "usable_width_pt": 143.15,
+        "min_font_size_pt": 8
+      }
+    },
+    {
+      "id": "father_middle_name",
+      "section": "13",
+      "label": "13 Father name - Middle",
+      "type": "text",
+      "input_type": "text",
+      "page": 1,
+      "printable": true,
+      "box": {
+        "x": 301.75,
+        "y": 381.71999999999997,
+        "width": 83.78,
+        "height": 12
+      },
+      "print_layout": {
+        "font_size_pt": 11,
+        "alignment": "center",
+        "anchor_x_pt": 343.64,
+        "baseline_y_pt": 392.71999999999997,
+        "usable_width_pt": 82.28,
+        "min_font_size_pt": 8
+      }
+    },
+    {
+      "id": "father_last_name",
+      "section": "13",
+      "label": "13 Father name - Last",
+      "type": "text",
+      "input_type": "text",
+      "page": 1,
+      "printable": true,
+      "box": {
+        "x": 386.18,
+        "y": 381.71999999999997,
+        "width": 118.47,
+        "height": 12
+      },
+      "print_layout": {
+        "font_size_pt": 11,
+        "alignment": "center",
+        "anchor_x_pt": 445.42,
+        "baseline_y_pt": 392.71999999999997,
+        "usable_width_pt": 116.97,
+        "min_font_size_pt": 8
+      }
+    },
+    {
+      "id": "father_citizenship",
+      "section": "14",
+      "label": "14 Father citizenship",
+      "type": "text",
+      "input_type": "text",
+      "page": 1,
+      "printable": true,
+      "box": {
+        "x": 78,
+        "y": 400,
+        "width": 114,
+        "height": 28
+      },
+      "print_layout": {
+        "font_size_pt": 11,
+        "alignment": "center",
+        "anchor_x_pt": 135,
+        "baseline_y_pt": 419.5,
+        "usable_width_pt": 108,
+        "min_font_size_pt": 8
+      }
+    },
+    {
+      "id": "father_religion",
+      "section": "15",
+      "label": "15 Father religion",
+      "type": "text",
+      "input_type": "text",
+      "page": 1,
+      "printable": true,
+      "box": {
+        "x": 192,
+        "y": 400,
+        "width": 132,
+        "height": 28
+      },
+      "print_layout": {
+        "font_size_pt": 11,
+        "alignment": "center",
+        "anchor_x_pt": 258,
+        "baseline_y_pt": 419.5,
+        "usable_width_pt": 126,
+        "min_font_size_pt": 8
+      }
+    },
+    {
+      "id": "father_occupation",
+      "section": "16",
+      "label": "16 Father occupation",
+      "type": "text",
+      "input_type": "text",
+      "page": 1,
+      "printable": true,
+      "box": {
+        "x": 324,
+        "y": 400,
+        "width": 134,
+        "height": 28
+      },
+      "print_layout": {
+        "font_size_pt": 11,
+        "alignment": "center",
+        "anchor_x_pt": 391,
+        "baseline_y_pt": 419.5,
+        "usable_width_pt": 128,
+        "min_font_size_pt": 8
+      }
+    },
+    {
+      "id": "father_age_at_delivery_years",
+      "section": "17",
+      "label": "17 Father age",
+      "type": "text",
+      "input_type": "number",
+      "page": 1,
+      "printable": true,
+      "box": {
+        "x": 460.8,
+        "y": 411.18,
+        "width": 103.42,
+        "height": 12
+      },
+      "print_layout": {
+        "font_size_pt": 11,
+        "alignment": "right",
+        "anchor_x_pt": 564.22,
+        "baseline_y_pt": 422.18,
+        "usable_width_pt": 101.45,
+        "min_font_size_pt": 8
+      }
+    },
+    {
+      "id": "parents_marriage_month",
+      "section": "18a",
+      "label": "18a Parents marriage date - Month",
+      "type": "text",
+      "input_type": "date",
+      "page": 1,
+      "printable": true,
+      "box": {
+        "x": 102.11,
+        "y": 446.53,
+        "width": 50.4,
+        "height": 12
+      },
+      "print_layout": {
+        "font_size_pt": 11,
+        "alignment": "center",
+        "anchor_x_pt": 127.31,
+        "baseline_y_pt": 457.53,
+        "usable_width_pt": 48.9,
+        "min_font_size_pt": 8
+      }
+    },
+    {
+      "id": "parents_marriage_day",
+      "section": "18a",
+      "label": "18a Parents marriage date - Day",
+      "type": "text",
+      "input_type": "date",
+      "page": 1,
+      "printable": true,
+      "box": {
+        "x": 159.71,
+        "y": 446.53,
+        "width": 37.96,
+        "height": 12
+      },
+      "print_layout": {
+        "font_size_pt": 11,
+        "alignment": "center",
+        "anchor_x_pt": 178.69,
+        "baseline_y_pt": 457.53,
+        "usable_width_pt": 36.46,
+        "min_font_size_pt": 8
+      }
+    },
+    {
+      "id": "parents_marriage_year",
+      "section": "18a",
+      "label": "18a Parents marriage date - Year",
+      "type": "text",
+      "input_type": "date",
+      "page": 1,
+      "printable": true,
+      "box": {
+        "x": 208.15,
+        "y": 446.53,
+        "width": 43.2,
+        "height": 12
+      },
+      "print_layout": {
+        "font_size_pt": 11,
+        "alignment": "center",
+        "anchor_x_pt": 229.75,
+        "baseline_y_pt": 457.53,
+        "usable_width_pt": 41.7,
+        "min_font_size_pt": 8
+      }
+    },
+    {
+      "id": "parents_marriage_city_municipality",
+      "section": "18b",
+      "label": "18b Marriage place - City/Municipality",
+      "type": "text",
+      "input_type": "text",
+      "page": 1,
+      "printable": true,
+      "box": {
+        "x": 318.76,
+        "y": 446.53,
+        "width": 112.59,
+        "height": 12
+      },
+      "print_layout": {
+        "font_size_pt": 11,
+        "alignment": "center",
+        "anchor_x_pt": 375.05,
+        "baseline_y_pt": 457.53,
+        "usable_width_pt": 111.09,
+        "min_font_size_pt": 8
+      }
+    },
+    {
+      "id": "parents_marriage_province",
+      "section": "18b",
+      "label": "18b Marriage place - Province",
+      "type": "text",
+      "input_type": "text",
+      "page": 1,
+      "printable": true,
+      "box": {
+        "x": 434.62,
+        "y": 446.53,
+        "width": 39.93,
+        "height": 12
+      },
+      "print_layout": {
+        "font_size_pt": 11,
+        "alignment": "center",
+        "anchor_x_pt": 454.58,
+        "baseline_y_pt": 457.53,
+        "usable_width_pt": 38.43,
+        "min_font_size_pt": 8
+      }
+    },
+    {
+      "id": "parents_marriage_country",
+      "section": "18b",
+      "label": "18b Marriage place - Country",
+      "type": "text",
+      "input_type": "text",
+      "page": 1,
+      "printable": true,
+      "box": {
+        "x": 488.29,
+        "y": 446.53,
+        "width": 65.46,
+        "height": 12
+      },
+      "print_layout": {
+        "font_size_pt": 11,
+        "alignment": "center",
+        "anchor_x_pt": 521.02,
+        "baseline_y_pt": 457.53,
+        "usable_width_pt": 63.96,
+        "min_font_size_pt": 8
+      }
+    },
+    {
+      "id": "cause_fetus_main",
+      "section": "19a",
+      "label": "19a Main disease/condition of fetus",
+      "type": "text",
+      "input_type": "long text",
+      "page": 1,
+      "printable": true,
+      "box": {
+        "x": 197.02,
+        "y": 483.03,
+        "width": 375.71,
+        "height": 11.5
+      },
+      "print_layout": {
+        "font_size_pt": 10.5,
+        "alignment": "left",
+        "anchor_x_pt": 197.02,
+        "baseline_y_pt": 493.53,
+        "usable_width_pt": 374.21,
+        "min_font_size_pt": 7
+      }
+    },
+    {
+      "id": "cause_fetus_other",
+      "section": "19b",
+      "label": "19b Other diseases/conditions of fetus",
+      "type": "text",
+      "input_type": "long text",
+      "page": 1,
+      "printable": true,
+      "box": {
+        "x": 219.93,
+        "y": 494.15,
+        "width": 352.8,
+        "height": 11.5
+      },
+      "print_layout": {
+        "font_size_pt": 10.5,
+        "alignment": "left",
+        "anchor_x_pt": 219.93,
+        "baseline_y_pt": 504.65,
+        "usable_width_pt": 351.3,
+        "min_font_size_pt": 7
+      }
+    },
+    {
+      "id": "cause_maternal_main_affecting_fetus",
+      "section": "19c",
+      "label": "19c Main maternal condition affecting fetus",
+      "type": "text",
+      "input_type": "long text",
+      "page": 1,
+      "printable": true,
+      "box": {
+        "x": 250.69,
+        "y": 505.94,
+        "width": 322.04,
+        "height": 11.5
+      },
+      "print_layout": {
+        "font_size_pt": 10.5,
+        "alignment": "left",
+        "anchor_x_pt": 250.69,
+        "baseline_y_pt": 516.44,
+        "usable_width_pt": 320.54,
+        "min_font_size_pt": 7
+      }
+    },
+    {
+      "id": "cause_maternal_other_affecting_fetus",
+      "section": "19d",
+      "label": "19d Other maternal condition affecting fetus",
+      "type": "text",
+      "input_type": "long text",
+      "page": 1,
+      "printable": true,
+      "box": {
+        "x": 253.31,
+        "y": 517.06,
+        "width": 319.42,
+        "height": 11.5
+      },
+      "print_layout": {
+        "font_size_pt": 10.5,
+        "alignment": "left",
+        "anchor_x_pt": 253.31,
+        "baseline_y_pt": 527.56,
+        "usable_width_pt": 317.92,
+        "min_font_size_pt": 7
+      }
+    },
+    {
+      "id": "cause_other_relevant_circumstances",
+      "section": "19e",
+      "label": "19e Other relevant circumstances",
+      "type": "text",
+      "input_type": "long text",
+      "page": 1,
+      "printable": true,
+      "box": {
+        "x": 187.85,
+        "y": 528.85,
+        "width": 384.88,
+        "height": 11.5
+      },
+      "print_layout": {
+        "font_size_pt": 10.5,
+        "alignment": "left",
+        "anchor_x_pt": 187.85,
+        "baseline_y_pt": 539.35,
+        "usable_width_pt": 383.38,
+        "min_font_size_pt": 7
+      }
+    },
+    {
+      "id": "fetus_died_timing",
+      "section": "20",
+      "label": "20 Fetus died",
+      "type": "text",
+      "input_type": "choice",
+      "page": 1,
+      "printable": true,
+      "box": {
+        "x": 145.96,
+        "y": 542.75,
+        "width": 51.71,
+        "height": 12
+      },
+      "print_layout": {
+        "font_size_pt": 11,
+        "alignment": "center",
+        "anchor_x_pt": 171.82,
+        "baseline_y_pt": 553.75,
+        "usable_width_pt": 50.21,
+        "min_font_size_pt": 8
+      }
+    },
+    {
+      "id": "fetus_died_unknown_mark",
+      "section": "20",
+      "label": "20 Unknown timing mark",
+      "type": "text",
+      "input_type": "print mark",
+      "page": 1,
+      "printable": true,
+      "box": {
+        "x": 446.14,
+        "y": 543.7,
+        "width": 51.71,
+        "height": 12
+      },
+      "print_layout": {
+        "font_size_pt": 11,
+        "alignment": "center",
+        "anchor_x_pt": 472,
+        "baseline_y_pt": 554.7,
+        "usable_width_pt": 50.21,
+        "min_font_size_pt": 8
+      }
+    },
+    {
+      "id": "fetus_died_during_labor_mark",
+      "section": "20",
+      "label": "20 During labor or delivery mark",
+      "type": "text",
+      "input_type": "print mark",
+      "page": 1,
+      "printable": true,
+      "box": {
+        "x": 279.14,
+        "y": 543.2,
+        "width": 51.71,
+        "height": 12
+      },
+      "print_layout": {
+        "font_size_pt": 11,
+        "alignment": "center",
+        "anchor_x_pt": 305,
+        "baseline_y_pt": 554.2,
+        "usable_width_pt": 50.21,
+        "min_font_size_pt": 8
+      }
+    },
+    {
+      "id": "pregnancy_length_weeks",
+      "section": "21",
+      "label": "21 Length of pregnancy",
+      "type": "text",
+      "input_type": "number",
+      "page": 1,
+      "printable": true,
+      "box": {
+        "x": 80,
+        "y": 560,
+        "width": 182,
+        "height": 18
+      },
+      "print_layout": {
+        "font_size_pt": 11,
+        "alignment": "center",
+        "anchor_x_pt": 171,
+        "baseline_y_pt": 574.5,
+        "usable_width_pt": 176,
+        "min_font_size_pt": 8
+      }
+    },
+    {
+      "id": "attendant_type",
+      "section": "22a",
+      "label": "22a Attendant",
+      "type": "text",
+      "input_type": "choice",
+      "page": 1,
+      "printable": true,
+      "box": {
+        "x": 264,
+        "y": 560,
+        "width": 318,
+        "height": 18
+      },
+      "print_layout": {
+        "font_size_pt": 11,
+        "alignment": "center",
+        "anchor_x_pt": 423,
+        "baseline_y_pt": 574.5,
+        "usable_width_pt": 312,
+        "min_font_size_pt": 8
+      }
+    },
+    {
+      "id": "attendant_other",
+      "section": "22a",
+      "label": "22a Other attendant",
+      "type": "text",
+      "input_type": "conditional",
+      "page": 1,
+      "printable": true,
+      "box": {
+        "x": 264,
+        "y": 560,
+        "width": 318,
+        "height": 18
+      },
+      "print_layout": {
+        "font_size_pt": 11,
+        "alignment": "center",
+        "anchor_x_pt": 423,
+        "baseline_y_pt": 574.5,
+        "usable_width_pt": 312,
+        "min_font_size_pt": 8
+      },
+      "condition": "conditional"
+    },
+    {
+      "id": "attendant_attended_death",
+      "section": "22b",
+      "label": "22b Attended status",
+      "type": "text",
+      "input_type": "checkbox",
+      "page": 1,
+      "printable": true,
+      "box": {
+        "x": 513.16,
+        "y": 585.95,
+        "width": 11.79,
+        "height": 12
+      },
+      "print_layout": {
+        "font_size_pt": 11,
+        "alignment": "center",
+        "anchor_x_pt": 519.05,
+        "baseline_y_pt": 596.95,
+        "usable_width_pt": 10.29,
+        "min_font_size_pt": 8
+      }
+    },
+    {
+      "id": "attendant_did_not_attend_mark",
+      "section": "22b",
+      "label": "22b Did not attend mark",
+      "type": "text",
+      "input_type": "print mark",
+      "page": 1,
+      "printable": true,
+      "box": {
+        "x": 70.61,
+        "y": 593.2,
+        "width": 11.79,
+        "height": 12
+      },
+      "print_layout": {
+        "font_size_pt": 11,
+        "alignment": "center",
+        "anchor_x_pt": 76.5,
+        "baseline_y_pt": 604.2,
+        "usable_width_pt": 10.29,
+        "min_font_size_pt": 8
+      }
+    },
+    {
+      "id": "fetal_death_time",
+      "section": "22b",
+      "label": "22b Fetal death time",
+      "type": "text",
+      "input_type": "time",
+      "page": 1,
+      "printable": true,
+      "box": {
+        "x": 241.53,
+        "y": 597.05,
+        "width": 49.74,
+        "height": 9.4
+      },
+      "print_layout": {
+        "font_size_pt": 8.4,
+        "alignment": "center",
+        "anchor_x_pt": 266.4,
+        "baseline_y_pt": 605.45,
+        "usable_width_pt": 48.24,
+        "min_font_size_pt": 8
+      }
+    },
+    {
+      "id": "attendant_name",
+      "section": "22b",
+      "label": "22b Attendant name",
+      "type": "text",
+      "input_type": "text",
+      "page": 1,
+      "printable": true,
+      "box": {
+        "x": 123.05,
+        "y": 620.64,
+        "width": 216,
+        "height": 12
+      },
+      "print_layout": {
+        "font_size_pt": 11,
+        "alignment": "center",
+        "anchor_x_pt": 231.05,
+        "baseline_y_pt": 631.64,
+        "usable_width_pt": 214.5,
+        "min_font_size_pt": 8
+      }
+    },
+    {
+      "id": "attendant_title",
+      "section": "22b",
+      "label": "22b Attendant title",
+      "type": "text",
+      "input_type": "text",
+      "page": 1,
+      "printable": true,
+      "box": {
+        "x": 129.6,
+        "y": 633.07,
+        "width": 209.45,
+        "height": 12
+      },
+      "print_layout": {
+        "font_size_pt": 11,
+        "alignment": "center",
+        "anchor_x_pt": 234.33,
+        "baseline_y_pt": 644.07,
+        "usable_width_pt": 207.95,
+        "min_font_size_pt": 8
+      }
+    },
+    {
+      "id": "attendant_address",
+      "section": "22b",
+      "label": "22b Attendant address",
+      "type": "text",
+      "input_type": "text",
+      "page": 1,
+      "printable": true,
+      "box": {
+        "x": 103.42,
+        "y": 645.51,
+        "width": 235.63,
+        "height": 12
+      },
+      "print_layout": {
+        "font_size_pt": 11,
+        "alignment": "left",
+        "anchor_x_pt": 103.42,
+        "baseline_y_pt": 656.51,
+        "usable_width_pt": 234.13,
+        "min_font_size_pt": 8
+      }
+    },
+    {
+      "id": "attendant_certification_date",
+      "section": "22b",
+      "label": "22b Attendant certification date",
+      "type": "text",
+      "input_type": "date",
+      "page": 1,
+      "printable": true,
+      "box": {
+        "x": 247.42,
+        "y": 657.95,
+        "width": 91.63,
+        "height": 12
+      },
+      "print_layout": {
+        "font_size_pt": 11,
+        "alignment": "center",
+        "anchor_x_pt": 293.24,
+        "baseline_y_pt": 668.95,
+        "usable_width_pt": 90.13,
+        "min_font_size_pt": 8
+      }
+    },
+    {
+      "id": "reviewer_name",
+      "section": "Reviewed",
+      "label": "Reviewed by - Name",
+      "type": "text",
+      "input_type": "text",
+      "page": 1,
+      "printable": true,
+      "box": {
+        "x": 378.33,
+        "y": 628.45,
+        "width": 178.03,
+        "height": 12
+      },
+      "print_layout": {
+        "font_size_pt": 11,
+        "alignment": "center",
+        "anchor_x_pt": 467.35,
+        "baseline_y_pt": 639.45,
+        "usable_width_pt": 176.53,
+        "min_font_size_pt": 8
+      }
+    },
+    {
+      "id": "reviewer_date",
+      "section": "Reviewed",
+      "label": "Reviewed by - Date",
+      "type": "text",
+      "input_type": "date",
+      "page": 1,
+      "printable": true,
+      "box": {
+        "x": 395.35,
+        "y": 650.71,
+        "width": 143.34,
+        "height": 12
+      },
+      "print_layout": {
+        "font_size_pt": 11,
+        "alignment": "center",
+        "anchor_x_pt": 467.02,
+        "baseline_y_pt": 661.71,
+        "usable_width_pt": 141.84,
+        "min_font_size_pt": 8
+      }
+    },
+    {
+      "id": "corpse_disposal",
+      "section": "23",
+      "label": "23 Corpse disposal",
+      "type": "text",
+      "input_type": "choice",
+      "page": 1,
+      "printable": true,
+      "box": {
+        "x": 80,
+        "y": 692,
+        "width": 182,
+        "height": 12
+      },
+      "print_layout": {
+        "font_size_pt": 11,
+        "alignment": "center",
+        "anchor_x_pt": 171,
+        "baseline_y_pt": 703.5,
+        "usable_width_pt": 176,
+        "min_font_size_pt": 8
+      }
+    },
+    {
+      "id": "corpse_disposal_other",
+      "section": "23",
+      "label": "23 Other corpse disposal",
+      "type": "text",
+      "input_type": "conditional",
+      "page": 1,
+      "printable": true,
+      "box": {
+        "x": 80,
+        "y": 676,
+        "width": 182,
+        "height": 27
+      },
+      "print_layout": {
+        "font_size_pt": 11,
+        "alignment": "center",
+        "anchor_x_pt": 171,
+        "baseline_y_pt": 695,
+        "usable_width_pt": 176,
+        "min_font_size_pt": 8
+      },
+      "condition": "conditional"
+    },
+    {
+      "id": "burial_cremation_permit_number",
+      "section": "24",
+      "label": "24 Permit number",
+      "type": "text",
+      "input_type": "text",
+      "page": 1,
+      "printable": true,
+      "box": {
+        "x": 312.22,
+        "y": 681.47,
+        "width": 130.91,
+        "height": 12
+      },
+      "print_layout": {
+        "font_size_pt": 11,
+        "alignment": "center",
+        "anchor_x_pt": 377.67,
+        "baseline_y_pt": 692.47,
+        "usable_width_pt": 129.41,
+        "min_font_size_pt": 8
+      }
+    },
+    {
+      "id": "burial_cremation_permit_date_issued",
+      "section": "24",
+      "label": "24 Permit date issued",
+      "type": "text",
+      "input_type": "date",
+      "page": 1,
+      "printable": true,
+      "box": {
+        "x": 321.38,
+        "y": 693.91,
+        "width": 121.75,
+        "height": 12
+      },
+      "print_layout": {
+        "font_size_pt": 11,
+        "alignment": "center",
+        "anchor_x_pt": 382.25,
+        "baseline_y_pt": 704.91,
+        "usable_width_pt": 120.25,
+        "min_font_size_pt": 8
+      }
+    },
+    {
+      "id": "autopsy",
+      "section": "25",
+      "label": "25 Autopsy",
+      "type": "text",
+      "input_type": "choice",
+      "page": 1,
+      "printable": true,
+      "box": {
+        "x": 448,
+        "y": 676,
+        "width": 134,
+        "height": 27
+      },
+      "print_layout": {
+        "font_size_pt": 11,
+        "alignment": "center",
+        "anchor_x_pt": 515,
+        "baseline_y_pt": 695,
+        "usable_width_pt": 128,
+        "min_font_size_pt": 8
+      }
+    },
+    {
+      "id": "cemetery_crematory_name_address",
+      "section": "26",
+      "label": "26 Cemetery/crematory name and address",
+      "type": "text",
+      "input_type": "text",
+      "page": 1,
+      "printable": true,
+      "box": {
+        "x": 65.45,
+        "y": 715.55,
+        "width": 513.17,
+        "height": 12
+      },
+      "print_layout": {
+        "font_size_pt": 11,
+        "alignment": "center",
+        "anchor_x_pt": 322.04,
+        "baseline_y_pt": 726.55,
+        "usable_width_pt": 511.67,
+        "min_font_size_pt": 8
+      }
+    },
+    {
+      "id": "informant_name",
+      "section": "27",
+      "label": "27 Informant name",
+      "type": "text",
+      "input_type": "text",
+      "page": 1,
+      "printable": true,
+      "box": {
+        "x": 119.13,
+        "y": 769.22,
+        "width": 195.05,
+        "height": 12
+      },
+      "print_layout": {
+        "font_size_pt": 11,
+        "alignment": "center",
+        "anchor_x_pt": 216.65,
+        "baseline_y_pt": 780.22,
+        "usable_width_pt": 193.55,
+        "min_font_size_pt": 8
+      }
+    },
+    {
+      "id": "informant_relationship",
+      "section": "27",
+      "label": "27 Informant relationship",
+      "type": "text",
+      "input_type": "text",
+      "page": 1,
+      "printable": true,
+      "box": {
+        "x": 169.53,
+        "y": 781,
+        "width": 145.31,
+        "height": 12
+      },
+      "print_layout": {
+        "font_size_pt": 11,
+        "alignment": "center",
+        "anchor_x_pt": 242.18,
+        "baseline_y_pt": 792,
+        "usable_width_pt": 143.81,
+        "min_font_size_pt": 8
+      }
+    },
+    {
+      "id": "informant_address",
+      "section": "27",
+      "label": "27 Informant address",
+      "type": "text",
+      "input_type": "text",
+      "page": 1,
+      "printable": true,
+      "box": {
+        "x": 99.49,
+        "y": 791.47,
+        "width": 215.35,
+        "height": 12
+      },
+      "print_layout": {
+        "font_size_pt": 11,
+        "alignment": "left",
+        "anchor_x_pt": 99.49,
+        "baseline_y_pt": 802.47,
+        "usable_width_pt": 213.85,
+        "min_font_size_pt": 8
+      }
+    },
+    {
+      "id": "informant_date",
+      "section": "27",
+      "label": "27 Informant date",
+      "type": "text",
+      "input_type": "date",
+      "page": 1,
+      "printable": true,
+      "box": {
+        "x": 82.47,
+        "y": 801.95,
+        "width": 232.37,
+        "height": 12
+      },
+      "print_layout": {
+        "font_size_pt": 11,
+        "alignment": "center",
+        "anchor_x_pt": 198.65,
+        "baseline_y_pt": 812.95,
+        "usable_width_pt": 230.87,
+        "min_font_size_pt": 8
+      }
+    },
+    {
+      "id": "preparer_name",
+      "section": "28",
+      "label": "28 Prepared by - Name",
+      "type": "text",
+      "input_type": "text",
+      "page": 1,
+      "printable": true,
+      "box": {
+        "x": 386.84,
+        "y": 767.22,
+        "width": 193.09,
+        "height": 12
+      },
+      "print_layout": {
+        "font_size_pt": 11,
+        "alignment": "center",
+        "anchor_x_pt": 483.38,
+        "baseline_y_pt": 778.22,
+        "usable_width_pt": 191.59,
+        "min_font_size_pt": 8
+      }
+    },
+    {
+      "id": "preparer_title",
+      "section": "28",
+      "label": "28 Prepared by - Title",
+      "type": "text",
+      "input_type": "text",
+      "page": 1,
+      "printable": true,
+      "box": {
+        "x": 394.69,
+        "y": 778.35,
+        "width": 185.24,
+        "height": 12
+      },
+      "print_layout": {
+        "font_size_pt": 11,
+        "alignment": "center",
+        "anchor_x_pt": 487.31,
+        "baseline_y_pt": 789.35,
+        "usable_width_pt": 183.74,
+        "min_font_size_pt": 8
+      }
+    },
+    {
+      "id": "preparer_date",
+      "section": "28",
+      "label": "28 Prepared by - Date",
+      "type": "text",
+      "input_type": "date",
+      "page": 1,
+      "printable": true,
+      "box": {
+        "x": 352.15,
+        "y": 788.82,
+        "width": 227.78,
+        "height": 12
+      },
+      "print_layout": {
+        "font_size_pt": 11,
+        "alignment": "center",
+        "anchor_x_pt": 466.04,
+        "baseline_y_pt": 799.82,
+        "usable_width_pt": 226.28,
+        "min_font_size_pt": 8
+      }
+    },
+    {
+      "id": "received_by_name",
+      "section": "29",
+      "label": "29 Received by - Name",
+      "type": "text",
+      "input_type": "text",
+      "page": 1,
+      "printable": true,
+      "box": {
+        "x": 122.4,
+        "y": 837.95,
+        "width": 193.75,
+        "height": 12
+      },
+      "print_layout": {
+        "font_size_pt": 11,
+        "alignment": "center",
+        "anchor_x_pt": 219.27,
+        "baseline_y_pt": 848.95,
+        "usable_width_pt": 192.25,
+        "min_font_size_pt": 8
+      }
+    },
+    {
+      "id": "received_by_title",
+      "section": "29",
+      "label": "29 Received by - Title",
+      "type": "text",
+      "input_type": "text",
+      "page": 1,
+      "printable": true,
+      "box": {
+        "x": 126.98,
+        "y": 849.73,
+        "width": 189.17,
+        "height": 12
+      },
+      "print_layout": {
+        "font_size_pt": 11,
+        "alignment": "center",
+        "anchor_x_pt": 221.56,
+        "baseline_y_pt": 860.73,
+        "usable_width_pt": 187.67,
+        "min_font_size_pt": 8
+      }
+    },
+    {
+      "id": "received_by_date",
+      "section": "29",
+      "label": "29 Received by - Date",
+      "type": "text",
+      "input_type": "date",
+      "page": 1,
+      "printable": true,
+      "box": {
+        "x": 83.13,
+        "y": 860.2,
+        "width": 233.02,
+        "height": 12
+      },
+      "print_layout": {
+        "font_size_pt": 11,
+        "alignment": "center",
+        "anchor_x_pt": 199.64,
+        "baseline_y_pt": 871.2,
+        "usable_width_pt": 231.52,
+        "min_font_size_pt": 8
+      }
+    },
+    {
+      "id": "registrar_name",
+      "section": "30",
+      "label": "30 Registrar name",
+      "type": "text",
+      "input_type": "text",
+      "page": 1,
+      "printable": true,
+      "box": {
+        "x": 387.49,
+        "y": 837.91,
+        "width": 191.78,
+        "height": 12
+      },
+      "print_layout": {
+        "font_size_pt": 11,
+        "alignment": "center",
+        "anchor_x_pt": 483.38,
+        "baseline_y_pt": 848.91,
+        "usable_width_pt": 190.28,
+        "min_font_size_pt": 8
+      }
+    },
+    {
+      "id": "registrar_title",
+      "section": "30",
+      "label": "30 Registrar title",
+      "type": "text",
+      "input_type": "text",
+      "page": 1,
+      "printable": true,
+      "box": {
+        "x": 394.69,
+        "y": 849.04,
+        "width": 184.58,
+        "height": 12
+      },
+      "print_layout": {
+        "font_size_pt": 11,
+        "alignment": "center",
+        "anchor_x_pt": 486.98,
+        "baseline_y_pt": 860.04,
+        "usable_width_pt": 183.08,
+        "min_font_size_pt": 8
+      }
+    },
+    {
+      "id": "registrar_date",
+      "section": "30",
+      "label": "30 Registrar date",
+      "type": "text",
+      "input_type": "date",
+      "page": 1,
+      "printable": true,
+      "box": {
+        "x": 348.22,
+        "y": 860.16,
+        "width": 231.05,
+        "height": 12
+      },
+      "print_layout": {
+        "font_size_pt": 11,
+        "alignment": "center",
+        "anchor_x_pt": 463.75,
+        "baseline_y_pt": 871.16,
+        "usable_width_pt": 229.55,
+        "min_font_size_pt": 8
+      }
+    }
+  ]
+}

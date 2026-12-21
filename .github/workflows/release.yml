@@ -1,0 +1,48 @@
+name: Build and publish FormAlign releases
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    if: startsWith(github.event.head_commit.message, 'Release FormAlign ')
+    runs-on: windows-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: lts/*
+          cache: npm
+
+      - name: Set up Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Install frontend dependencies
+        run: npm ci
+
+      - name: Build and publish Windows installer
+        uses: tauri-apps/tauri-action@v1
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          tagName: v__VERSION__
+          releaseName: FormAlign __VERSION__
+          releaseBody: |
+            ## Install or update
+            Download `FormAlign___VERSION___x64-setup.exe` and run it on Windows. To update, close FormAlign and run the installer over the existing installation; do not uninstall first.
+
+            On the first launch after an app version change, FormAlign creates and integrity-checks a timestamped SQLite backup before opening or migrating existing data. Records remain in the same per-PC local database.
+
+            FormAlign does not automatically download updates. Install future releases from GitHub Releases. The installer is unsigned, so Windows may show an unknown publisher warning.
+          releaseDraft: false
+          prerelease: false
+          args: --bundles nsis

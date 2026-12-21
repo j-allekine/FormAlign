@@ -8,7 +8,15 @@ import { SearchableSelect } from "./FieldControls";
 const locationFields = [
   { key: "province", label: "Province" },
   { key: "city_municipality", label: "City / Municipality" },
-  { key: "death_place", label: "Place of death" },
+] as const;
+
+const fetalDefaultFields = [
+  { key: "delivery_place_address", label: "Place of delivery" },
+  { key: "delivery_place_city_municipality", label: "Delivery city / municipality" },
+  { key: "delivery_place_province", label: "Delivery province" },
+  { key: "fetal_attendant_title", label: "Attendant title" },
+  { key: "fetal_attendant_address", label: "Attendant address" },
+  { key: "fetal_reviewer_name", label: "Reviewed by" },
 ] as const;
 
 const preparationFields = [
@@ -25,6 +33,7 @@ const attendantDefaultFields = ["attendant_name", "attendant_address", "certifie
 const defaultKeys: (keyof CertificateDefaults)[] = [
   ...locationFields.map(({ key }) => key), ...preparationFields.map(({ key }) => key),
   ...registrarFields.map(({ key }) => key), ...attendantDefaultFields,
+  "death_place", "fetal_attendant_name", ...fetalDefaultFields.map(({ key }) => key),
 ];
 
 export function Settings({
@@ -44,6 +53,20 @@ export function Settings({
   const defaultsChanged = defaultKeys.some((key) => draft[key] !== defaults[key]);
   const doctorChanged = editingDoctor === "new" ? Boolean(name)
     : editingDoctor !== null && name !== editingDoctor.name;
+  const attendantOptions = [{ value: "", label: "None selected" },
+    ...[...new Set(doctors.map((doctor) => doctor.name))].map((name) => ({ value: name, label: name }))];
+
+  function defaultField(key: keyof CertificateDefaults, label: string, multiline = false) {
+    const change = (value: string) => setDraft((current) => ({ ...current, [key]: value }));
+    return <label className="field" key={key}>
+      {label}
+      {multiline ? <textarea rows={2} maxLength={1000} value={draft[key]}
+        onChange={(event) => change(event.target.value)}
+        onBlur={(event) => change(capitalizeWords(event.currentTarget.value.trim()))} />
+        : <input maxLength={1000} value={draft[key]} onChange={(event) => change(event.target.value)}
+          onBlur={(event) => change(capitalizeWords(event.currentTarget.value.trim()))} />}
+    </label>;
+  }
 
   function openDoctor(doctor?: Doctor) {
     if (doctorChanged && !window.confirm("Discard unsaved attendant changes?")) return;
@@ -109,22 +132,14 @@ export function Settings({
     <div className="settingsScroll">
       <div className="settingsPanels">
         <section className="fields">
-          <h2>Certificate defaults</h2>
+          <h2>Shared certificate defaults</h2>
           <p className="small">These values fill in new certificates and can be edited on each certificate.</p>
           <form id="certificate-defaults" onSubmit={submitDefaults}>
             <fieldset disabled={busy} className="settingsDefaults">
               <div className="settingsSubsection">
                 <h3>Location</h3>
                 <div className="fieldsGrid settingsLocationGrid">
-                  {locationFields.map(({ key, label }) => <label className="field" key={key}>
-                    {label}
-                    {key === "death_place"
-                      ? <textarea rows={2} maxLength={1000} value={draft[key]}
-                        onChange={(event) => setDraft({ ...draft, [key]: event.target.value })}
-                        onBlur={(event) => setDraft({ ...draft, [key]: capitalizeWords(event.currentTarget.value.trim()) })} />
-                      : <input maxLength={1000} value={draft[key]} onChange={(event) => setDraft({ ...draft, [key]: event.target.value })}
-                        onBlur={(event) => setDraft({ ...draft, [key]: capitalizeWords(event.currentTarget.value.trim())})} />}
-                  </label>)}
+                  {locationFields.map(({ key, label }) => defaultField(key, label))}
                 </div>
               </div>
               <div className="settingsSubsection">
@@ -149,13 +164,11 @@ export function Settings({
           </form>
         </section>
         <section className="fields">
-          <div className="titleRow">
-            <div><h2>Attendants</h2><p className="small">Set the default attendant for new certificates and manage saved attendants.</p></div>
-            <Button type="button" disabled={busy} onClick={() => openDoctor()}><Plus size={16} /> Add attendant</Button>
-          </div>
-          <div className="settingsAttendantDefault">
-            <SearchableSelect label="Attendant" className="settingsAttendantField"
-              options={doctors.map((doctor) => ({ value: doctor.name, label: doctor.name }))}
+          <h2>Death Certificate defaults</h2>
+          <fieldset form="certificate-defaults" disabled={busy} className="settingsDefaults settingsAttendantDefault">
+            {defaultField("death_place", "Place of death", true)}
+            <SearchableSelect label="Default attendant" className="settingsAttendantField"
+              options={attendantOptions}
               value={draft.attendant_name}
               onChange={(value) => setDraft({ ...draft, attendant_name: value })} />
             <label className="field settingsAttendantField">Attendant title
@@ -167,6 +180,20 @@ export function Settings({
                 onChange={(event) => setDraft({ ...draft, attendant_address: event.target.value })}
                 onBlur={(event) => setDraft({ ...draft, attendant_address: capitalizeWords(event.currentTarget.value.trim()) })} />
             </label>
+          </fieldset>
+        </section>
+        <section className="fields">
+          <h2>Fetal Death Certificate defaults</h2>
+          <fieldset form="certificate-defaults" disabled={busy} className="settingsDefaults settingsAttendantDefault">
+            {fetalDefaultFields.map(({ key, label }) => defaultField(key, label, key.endsWith("_address")))}
+            <SearchableSelect label="Default attendant" options={attendantOptions} value={draft.fetal_attendant_name}
+              onChange={(value) => setDraft((current) => ({ ...current, fetal_attendant_name: value }))} />
+          </fieldset>
+        </section>
+        <section className="fields">
+          <div className="titleRow">
+            <div><h2>Attendants</h2><p className="small">Manage the attendants available on both forms.</p></div>
+            <Button type="button" disabled={busy} onClick={() => openDoctor()}><Plus size={16} /> Add attendant</Button>
           </div>
           {editingDoctor && <form className="doctorForm" onSubmit={submitDoctor}>
             <h3>{editingDoctor === "new" ? "New attendant" : "Edit attendant"}</h3>

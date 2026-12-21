@@ -8,7 +8,9 @@ use tauri_plugin_dialog::DialogExt;
 
 type Values = BTreeMap<String, String>;
 type CommandResult<T> = Result<T, String>;
-const DATABASE_SCHEMA_VERSION: i64 = 1;
+const DATABASE_SCHEMA_VERSION: i64 = 2;
+const DEATH_TEMPLATE: &str = "death-certificate-front-v1";
+const FETAL_TEMPLATE: &str = "fetal-death-v1";
 const APP_VERSION: &str = env!("CARGO_PKG_VERSION");
 
 struct Database(PathBuf);
@@ -19,6 +21,7 @@ struct Certificate {
     id: i64,
     values: Values,
     updated_at: String,
+    template_version: String,
 }
 
 fn connect(path: &Path) -> rusqlite::Result<Connection> {
@@ -32,7 +35,7 @@ fn read_certificate(row: &rusqlite::Row<'_>) -> rusqlite::Result<Certificate> {
     let values = serde_json::from_str(&json).map_err(|error| {
         rusqlite::Error::FromSqlConversionFailure(1, rusqlite::types::Type::Text, Box::new(error))
     })?;
-    Ok(Certificate { id: row.get(0)?, values, updated_at: row.get(2)? })
+    Ok(Certificate { id: row.get(0)?, values, updated_at: row.get(2)?, template_version: row.get(3)? })
 }
 
 fn valid_iso_date(value: &str) -> bool {
@@ -56,12 +59,64 @@ fn valid_iso_date(value: &str) -> bool {
     year > 0 && day > 0 && day <= days
 }
 
+fn valid_time(value: &str) -> bool {
+    let bytes = value.as_bytes();
+    bytes.len() == 5 && bytes[2] == b':'
+        && bytes.iter().enumerate().all(|(index, byte)| index == 2 || byte.is_ascii_digit())
+        && value[0..2].parse::<u32>().is_ok_and(|hour| hour <= 23)
+        && value[3..5].parse::<u32>().is_ok_and(|minute| minute <= 59)
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct FetalInputRules {
+    dates: Vec<String>,
+    numbers: BTreeMap<String, u32>,
+    choices: BTreeMap<String, Vec<String>>,
+    other_fields: BTreeMap<String, String>,
+}
+
+fn validate_fetal_values(values: &Values) -> CommandResult<()> {
+    let rules: FetalInputRules = serde_json::from_str(include_str!("../../src/assets/fetal-death-inputs.json"))
+        .map_err(|_| "Could not load fetal certificate input rules.")?;
+    let value = |key: &str| values.get(key).map(|text| text.trim()).unwrap_or("");
+    for key in &rules.dates {
+        if !value(key).is_empty() && !valid_iso_date(value(key)) {
+            return Err("Fetal certificate dates must use a real calendar date.".into());
+        }
+    }
+    if !value("fetal_death_time").is_empty() && !valid_time(value("fetal_death_time")) {
+        return Err("Enter a valid fetal death time.".into());
+    }
+    for (key, maximum) in &rules.numbers {
+        let text = value(key);
+        if !text.is_empty() && (!text.bytes().all(|byte| byte.is_ascii_digit())
+            || !text.parse::<u32>().is_ok_and(|number| number <= *maximum))
+        {
+            return Err(format!("Enter a whole number from 0 to {maximum} for {}.", key.replace('_', " ")));
+        }
+    }
+    for (key, choices) in &rules.choices {
+        if !value(key).is_empty() && !choices.iter().any(|choice| choice.eq_ignore_ascii_case(value(key))) {
+            return Err(format!("Choose a valid option for {}.", key.replace('_', " ")));
+        }
+    }
+    for (key, detail) in &rules.other_fields {
+        if value(key).eq_ignore_ascii_case("other") && value(detail).is_empty() {
+            return Err(format!("Specify the other option for {}.", key.replace('_', " ")));
+        }
+    }
+    Ok(())
+}
+
 fn validate_certificate_values(values: &Values, template_version: &str) -> CommandResult<()> {
-    if template_version != "death-certificate-front-v1"
-        || values.len() > 96
+    if !matches!(template_version, DEATH_TEMPLATE | FETAL_TEMPLATE) || values.len() > 96
         || values.values().any(|value| value.chars().count() > 1000)
     {
         return Err("Invalid certificate data.".into());
+    }
+    if template_version == FETAL_TEMPLATE {
+        return validate_fetal_values(values);
     }
     for (key, value) in values {
         if (key == "birth_date" || key.starts_with("date_"))
@@ -72,12 +127,7 @@ fn validate_certificate_values(values: &Values, template_version: &str) -> Comma
         }
     }
     if let Some(time) = values.get("time_death_time").filter(|value| !value.trim().is_empty()) {
-        let bytes = time.as_bytes();
-        if bytes.len() != 5 || bytes[2] != b':'
-            || !bytes.iter().enumerate().all(|(index, byte)| index == 2 || byte.is_ascii_digit())
-            || time[0..2].parse::<u32>().map_or(true, |hour| hour > 23)
-            || time[3..5].parse::<u32>().map_or(true, |minute| minute > 59)
-        {
+        if !valid_time(time) {
             return Err("Time of death must be a valid time.".into());
         }
     }
@@ -237,6 +287,18 @@ fn initialize_database(path: &Path) -> rusqlite::Result<()> {
     if !has_deleted_at {
         migration.execute_batch("ALTER TABLE certificates ADD COLUMN deleted_at TEXT;")?;
     }
+    for column in [
+        "delivery_place_address", "delivery_place_city_municipality", "delivery_place_province",
+        "fetal_attendant_name", "fetal_attendant_title", "fetal_attendant_address", "fetal_reviewer_name",
+    ] {
+        let exists: bool = migration.query_row(
+            "SELECT EXISTS(SELECT 1 FROM pragma_table_info('certificate_defaults') WHERE name = ?1)",
+            [column], |row| row.get(0),
+        )?;
+        if !exists {
+            migration.execute_batch(&format!("ALTER TABLE certificate_defaults ADD COLUMN {column} TEXT NOT NULL DEFAULT '';"))?;
+        }
+    }
     migration.pragma_update(None, "user_version", DATABASE_SCHEMA_VERSION)?;
     migration.commit()
 }
@@ -269,7 +331,7 @@ fn persist_certificate(
         }
     };
     let record = transaction.query_row(
-        "SELECT id, record_json, updated_at FROM certificates WHERE id = ?1",
+        "SELECT id, record_json, updated_at, template_version FROM certificates WHERE id = ?1",
         [record_id], read_certificate,
     ).optional().map_err(|error| error.to_string())?
         .ok_or_else(|| "The saved certificate could not be found.".to_owned())?;
@@ -289,7 +351,7 @@ fn soft_delete_certificate(connection: &Connection, id: i64) -> rusqlite::Result
 fn list_certificates(database: State<'_, Database>) -> CommandResult<Vec<Certificate>> {
     let connection = connect(&database.0).map_err(|error| error.to_string())?;
     let mut statement = connection
-        .prepare("SELECT id, record_json, updated_at FROM certificates WHERE deleted_at IS NULL ORDER BY updated_at DESC, id DESC")
+        .prepare("SELECT id, record_json, updated_at, template_version FROM certificates WHERE deleted_at IS NULL ORDER BY updated_at DESC, id DESC")
         .map_err(|error| error.to_string())?;
     let rows = statement.query_map([], read_certificate).map_err(|error| error.to_string())?;
     rows.collect::<rusqlite::Result<_>>().map_err(|error| error.to_string())
@@ -325,6 +387,13 @@ struct CertificateDefaults {
     attendant_name: String,
     attendant_address: String,
     certifier_title: String,
+    delivery_place_address: String,
+    delivery_place_city_municipality: String,
+    delivery_place_province: String,
+    fetal_attendant_name: String,
+    fetal_attendant_title: String,
+    fetal_attendant_address: String,
+    fetal_reviewer_name: String,
 }
 
 #[derive(Serialize)]
@@ -341,7 +410,7 @@ fn read_doctor(row: &rusqlite::Row<'_>) -> rusqlite::Result<Doctor> {
 fn load_defaults(database: State<'_, Database>) -> CommandResult<CertificateDefaults> {
     let connection = connect(&database.0).map_err(|error| error.to_string())?;
     connection.query_row(
-        "SELECT province, city_municipality, death_place, preparer_name, preparer_title, registrar_name, registrar_title, attendant_name, attendant_address, certifier_title FROM certificate_defaults WHERE id = 1",
+        "SELECT province, city_municipality, death_place, preparer_name, preparer_title, registrar_name, registrar_title, attendant_name, attendant_address, certifier_title, delivery_place_address, delivery_place_city_municipality, delivery_place_province, fetal_attendant_name, fetal_attendant_title, fetal_attendant_address, fetal_reviewer_name FROM certificate_defaults WHERE id = 1",
         [],
         |row| Ok(CertificateDefaults {
             province: row.get(0)?,
@@ -354,6 +423,13 @@ fn load_defaults(database: State<'_, Database>) -> CommandResult<CertificateDefa
             attendant_name: row.get(7)?,
             attendant_address: row.get(8)?,
             certifier_title: row.get(9)?,
+            delivery_place_address: row.get(10)?,
+            delivery_place_city_municipality: row.get(11)?,
+            delivery_place_province: row.get(12)?,
+            fetal_attendant_name: row.get(13)?,
+            fetal_attendant_title: row.get(14)?,
+            fetal_attendant_address: row.get(15)?,
+            fetal_reviewer_name: row.get(16)?,
         }),
     ).map_err(|error| error.to_string())
 }
@@ -371,8 +447,16 @@ fn save_defaults(defaults: CertificateDefaults, database: State<'_, Database>) -
         attendant_name: defaults.attendant_name.trim().to_owned(),
         attendant_address: defaults.attendant_address.trim().to_owned(),
         certifier_title: defaults.certifier_title.trim().to_owned(),
+        delivery_place_address: defaults.delivery_place_address.trim().to_owned(),
+        delivery_place_city_municipality: defaults.delivery_place_city_municipality.trim().to_owned(),
+        delivery_place_province: defaults.delivery_place_province.trim().to_owned(),
+        fetal_attendant_name: defaults.fetal_attendant_name.trim().to_owned(),
+        fetal_attendant_title: defaults.fetal_attendant_title.trim().to_owned(),
+        fetal_attendant_address: defaults.fetal_attendant_address.trim().to_owned(),
+        fetal_reviewer_name: defaults.fetal_reviewer_name.trim().to_owned(),
     };
-    let values = [&defaults.province, &defaults.city_municipality, &defaults.death_place, &defaults.preparer_name, &defaults.preparer_title, &defaults.registrar_name, &defaults.registrar_title, &defaults.attendant_name, &defaults.attendant_address, &defaults.certifier_title];
+    let values = [&defaults.province, &defaults.city_municipality, &defaults.death_place, &defaults.preparer_name, &defaults.preparer_title, &defaults.registrar_name, &defaults.registrar_title, &defaults.attendant_name, &defaults.attendant_address, &defaults.certifier_title,
+        &defaults.delivery_place_address, &defaults.delivery_place_city_municipality, &defaults.delivery_place_province, &defaults.fetal_attendant_name, &defaults.fetal_attendant_title, &defaults.fetal_attendant_address, &defaults.fetal_reviewer_name];
     if values.iter().any(|value| value.chars().count() > 1000) {
         return Err("A certificate default is too long.".into());
     }
@@ -381,8 +465,10 @@ fn save_defaults(defaults: CertificateDefaults, database: State<'_, Database>) -
         "UPDATE certificate_defaults SET province = ?1, city_municipality = ?2,
             death_place = ?3, preparer_name = ?4, preparer_title = ?5,
             registrar_name = ?6, registrar_title = ?7,
-            attendant_name = ?8, attendant_address = ?9, certifier_title = ?10 WHERE id = 1",
-        params![defaults.province, defaults.city_municipality, defaults.death_place, defaults.preparer_name, defaults.preparer_title, defaults.registrar_name, defaults.registrar_title, defaults.attendant_name, defaults.attendant_address, defaults.certifier_title],
+            attendant_name = ?8, attendant_address = ?9, certifier_title = ?10,
+            delivery_place_address = ?11, delivery_place_city_municipality = ?12, delivery_place_province = ?13, fetal_attendant_name = ?14, fetal_attendant_title = ?15, fetal_attendant_address = ?16, fetal_reviewer_name = ?17 WHERE id = 1",
+        params![defaults.province, defaults.city_municipality, defaults.death_place, defaults.preparer_name, defaults.preparer_title, defaults.registrar_name, defaults.registrar_title, defaults.attendant_name, defaults.attendant_address, defaults.certifier_title,
+            defaults.delivery_place_address, defaults.delivery_place_city_municipality, defaults.delivery_place_province, defaults.fetal_attendant_name, defaults.fetal_attendant_title, defaults.fetal_attendant_address, defaults.fetal_reviewer_name],
     ).map_err(|error| error.to_string())?;
     Ok(defaults)
 }
@@ -456,18 +542,21 @@ async fn save_pdf(app: tauri::AppHandle, window: tauri::Window, bytes: Vec<u8>) 
 
 
 #[tauri::command]
-async fn open_print_window(app: tauri::AppHandle, lines: serde_json::Value) -> CommandResult<()> {
+async fn open_print_window(app: tauri::AppHandle, lines: serde_json::Value, template_version: String) -> CommandResult<()> {
+    if !matches!(template_version.as_str(), DEATH_TEMPLATE | FETAL_TEMPLATE) {
+        return Err("Unknown certificate print template.".into());
+    }
     let entries = lines.as_array().ok_or("Invalid print layout.")?;
     if entries.is_empty() || entries.len() > 200 { return Err("Invalid print layout.".into()); }
     if let Some(window) = app.get_webview_window("certificate-print") {
         window.close().map_err(|error| error.to_string())?;
     }
-    let payload = serde_json::to_string(&lines).map_err(|error| error.to_string())?;
+    let payload = serde_json::json!({ "lines": lines, "templateVersion": template_version });
     tauri::WebviewWindowBuilder::new(&app, "certificate-print",
         tauri::WebviewUrl::App("index.html?print=1".into()))
         .title("Print certificate — Actual Size (100%)")
         .inner_size(820.0, 720.0)
-        .initialization_script(format!("window.printLines = {};", payload))
+        .initialization_script(format!("window.certificatePrint = {};", payload))
         .build().map_err(|error| error.to_string())?;
     Ok(())
 }
@@ -603,6 +692,124 @@ mod tests {
         assert_eq!(retained_count, 1);
         drop(connection);
         fs::remove_file(path).unwrap();
+    }
+
+    #[test]
+    fn v1_backup_and_migration_keep_death_records_alongside_fetal_records() {
+        let directory = temporary_database().with_extension("dir");
+        fs::create_dir(&directory).unwrap();
+        let path = directory.join("records.sqlite3");
+        initialize_database(&path).unwrap();
+        let mut connection = connect(&path).unwrap();
+        connection.pragma_update(None, "user_version", 1).unwrap();
+        let old_values = Values::from([("first_name".into(), "Existing record".into())]);
+        let old = persist_certificate(&mut connection, None, old_values.clone(), DEATH_TEMPLATE.into()).unwrap();
+        drop(connection);
+
+        prepare_database_for_app_version(&directory, &path).unwrap();
+        let backup_directory = directory.join("backups");
+        let backup = fs::read_dir(&backup_directory).unwrap().next().unwrap().unwrap().path();
+        assert_eq!(database_schema_version(&backup).unwrap(), 1);
+
+        let mut connection = connect(&path).unwrap();
+        let saved = persist_certificate(&mut connection, None, Values::from([
+            ("date_of_delivery".into(), "2026-02-28".into()),
+            ("fetal_death_time".into(), "23:45".into()),
+            ("pregnancy_length_weeks".into(), "38".into()),
+            ("delivery_type".into(), "Twin".into()),
+            ("fetus_multiple_delivery_order".into(), "Second".into()),
+        ]), FETAL_TEMPLATE.into()).unwrap();
+        let mut edited = saved.values.clone();
+        edited.insert("fetus_first_name".into(), "Sample".into());
+        let updated = persist_certificate(&mut connection, Some(saved.id), edited, FETAL_TEMPLATE.into()).unwrap();
+        assert_eq!(updated.template_version, FETAL_TEMPLATE);
+        assert_eq!(updated.values["fetus_first_name"], "Sample");
+        assert!(persist_certificate(&mut connection, Some(old.id), updated.values, FETAL_TEMPLATE.into()).is_err());
+        let surviving = connection.query_row(
+            "SELECT id, record_json, updated_at, template_version FROM certificates WHERE id = ?1",
+            [old.id], read_certificate,
+        ).unwrap();
+        assert_eq!(surviving.template_version, DEATH_TEMPLATE);
+        assert_eq!(surviving.values, old_values);
+        assert_eq!(surviving.updated_at, old.updated_at);
+        assert!(validate_fetal_values(&Values::from([("date_of_delivery".into(), "2026-02-30".into())])).is_err());
+        assert!(validate_fetal_values(&Values::from([("delivery_type".into(), "Other".into())])).is_err());
+
+        drop(connection);
+        fs::remove_file(path).unwrap();
+        fs::remove_file(backup).unwrap();
+        fs::remove_dir(backup_directory).unwrap();
+        fs::remove_file(directory.join("last_successful_app_version")).unwrap();
+        fs::remove_dir(directory).unwrap();
+    }
+
+    #[test]
+    fn version_upgrade_backs_up_and_preserves_existing_records_defaults_and_attendants() {
+        let directory = temporary_database().with_extension("dir");
+        fs::create_dir(&directory).unwrap();
+        let path = directory.join("records.sqlite3");
+        initialize_database(&path).unwrap();
+        {
+            let mut connection = connect(&path).unwrap();
+            let death_values = Values::from([
+                ("first_name".into(), "Existing Death Record".into()),
+                ("registry_number".into(), "DC-2026-0042".into()),
+            ]);
+            persist_certificate(&mut connection, None, death_values, DEATH_TEMPLATE.into()).unwrap();
+            let fetal_values = Values::from([
+                ("fetus_first_name".into(), "Existing Fetal Record".into()),
+                ("registry_number".into(), "FD-2026-0143".into()),
+                ("date_of_delivery".into(), "2026-12-19".into()),
+            ]);
+            persist_certificate(&mut connection, None, fetal_values, FETAL_TEMPLATE.into()).unwrap();
+            connection.execute(
+                "UPDATE certificate_defaults SET province = ?1, city_municipality = ?2, preparer_name = ?3 WHERE id = 1",
+                params!["Existing Province", "Existing Municipality", "Existing Preparer"],
+            ).unwrap();
+            connection.execute(
+                "INSERT INTO doctors (id, name, title) VALUES (1, ?1, ?2)",
+                params!["Existing Attendant", "Attending Physician"],
+            ).unwrap();
+        }
+        fs::write(directory.join("last_successful_app_version"), "0.8.8").unwrap();
+
+        prepare_database_for_app_version(&directory, &path).unwrap();
+
+        let backups = fs::read_dir(directory.join("backups")).unwrap().collect::<Result<Vec<_>, _>>().unwrap();
+        assert_eq!(backups.len(), 1, "an upgrade must create one verified backup");
+        let backup_path = backups[0].path();
+        let backup_integrity: String = connect(&backup_path).unwrap()
+            .query_row("PRAGMA integrity_check", [], |row| row.get(0)).unwrap();
+        assert_eq!(backup_integrity, "ok");
+
+        let connection = connect(&path).unwrap();
+        let records: Vec<(String, String)> = {
+            let mut statement = connection.prepare(
+                "SELECT template_version, record_json FROM certificates WHERE deleted_at IS NULL ORDER BY id"
+            ).unwrap();
+            statement.query_map([], |row| Ok((row.get(0)?, row.get(1)?))).unwrap()
+                .collect::<rusqlite::Result<_>>().unwrap()
+        };
+        assert_eq!(records.len(), 2);
+        assert_eq!(records[0].0, DEATH_TEMPLATE);
+        assert!(records[0].1.contains("Existing Death Record"));
+        assert_eq!(records[1].0, FETAL_TEMPLATE);
+        assert!(records[1].1.contains("Existing Fetal Record"));
+        let defaults: (String, String, String) = connection.query_row(
+            "SELECT province, city_municipality, preparer_name FROM certificate_defaults WHERE id = 1",
+            [], |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)),
+        ).unwrap();
+        assert_eq!(defaults, ("Existing Province".into(), "Existing Municipality".into(), "Existing Preparer".into()));
+        let attendant: String = connection.query_row("SELECT name FROM doctors WHERE id = 1", [], |row| row.get(0)).unwrap();
+        assert_eq!(attendant, "Existing Attendant");
+        assert_eq!(database_schema_version(&path).unwrap(), DATABASE_SCHEMA_VERSION);
+        drop(connection);
+
+        fs::remove_file(&path).unwrap();
+        fs::remove_file(backup_path).unwrap();
+        fs::remove_file(directory.join("last_successful_app_version")).unwrap();
+        fs::remove_dir(directory.join("backups")).unwrap();
+        fs::remove_dir(directory).unwrap();
     }
 }
 

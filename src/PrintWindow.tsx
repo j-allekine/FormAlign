@@ -1,10 +1,12 @@
 import { useEffect } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import type { Placement } from "./print";
-import { page } from "./model";
+import { certificateForm, page as deathPage } from "./model";
 
 export function PrintWindow() {
-  const lines = (window as unknown as { printLines: Placement[] }).printLines ?? [];
+  const payload = (window as Window & { certificatePrint?: { lines: Placement[]; templateVersion: string } }).certificatePrint;
+  const lines = payload?.lines ?? [];
+  const page = payload ? certificateForm(payload.templateVersion)?.template.pages[0] ?? deathPage : deathPage;
   useEffect(() => {
     let active = true;
     document.fonts.ready.then(() => {

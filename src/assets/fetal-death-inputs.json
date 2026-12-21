@@ -1,0 +1,32 @@
+{
+  "dates": [
+    "date_of_delivery", "parents_marriage_date", "attendant_certification_date",
+    "reviewer_date", "burial_cremation_permit_date_issued", "informant_date",
+    "preparer_date", "received_by_date", "registrar_date"
+  ],
+  "numbers": {
+    "fetus_weight_grams": 99999,
+    "mother_age_at_delivery_years": 999,
+    "father_age_at_delivery_years": 999,
+    "mother_children_born_alive_total": 999,
+    "mother_children_still_living": 999,
+    "mother_children_born_alive_now_dead": 999,
+    "pregnancy_length_weeks": 99
+  },
+  "choices": {
+    "fetus_sex": ["Male", "Female", "Undetermined"],
+    "delivery_type": ["Single", "Twin", "Triplet", "Other"],
+    "delivery_method": ["Normal spontaneous vertex", "Other"],
+    "fetus_died_timing": ["Before labor", "During labor or delivery", "Unknown"],
+    "attendant_type": ["Physician", "Nurse", "Midwife", "Hilot or traditional birth attendant", "None", "Other"],
+    "attendant_attended_death": ["Attended", "Did not attend"],
+    "corpse_disposal": ["Burial", "Cremation", "Other"],
+    "autopsy": ["Yes", "No"]
+  },
+  "otherFields": {
+    "delivery_type": "delivery_type_other",
+    "delivery_method": "delivery_method_other",
+    "attendant_type": "attendant_other",
+    "corpse_disposal": "corpse_disposal_other"
+  }
+}

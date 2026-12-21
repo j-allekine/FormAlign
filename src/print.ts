@@ -1,7 +1,8 @@
 import fontkit from "@pdf-lib/fontkit";
 import { PDFDocument, StandardFonts, PrintScaling, type PDFFont } from "pdf-lib";
-import { fields, page, type Values } from "./model";
+import { deathTemplate, fields, page, type PrintTemplate, type Values } from "./model";
 import { printValues } from "./certificateValues";
+import { fetalPrintValues } from "./fetalValues";
 
 export interface Placement {
   id: string;
@@ -45,30 +46,34 @@ function wrapAcrossWidths(text: string, widths: number[], measure: (text: string
   return line ? [...lines, line] : lines;
 }
 
-function placements(values: Values, font: PDFFont) {
+function placements(values: Values, font: PDFFont, activeFields: typeof fields, hasCauseIntervals: boolean) {
   const lines: Placement[] = [];
   const errors: string[] = [];
   const handledFields = new Set<string>();
   const minimumCauseSize = 7;
-  const minimumTextSize = 8;
+  const defaultMinimumTextSize = 8;
   const fixedSizeFields = new Set([
     "registry_number", "birth_day", "birth_month", "birth_year",
     "age_years", "age_months", "age_days", "age_hours", "age_minutes_seconds",
     "burial_permit_number", "transfer_permit_number",
   ]);
-  for (const field of fields) {
+  for (const field of activeFields) {
     const text = values[field.id]?.trim().toUpperCase();
     const layout = field.print_layout;
     if (!text || !layout) continue;
     if (handledFields.has(field.id)) continue;
     const size = layout.font_size_pt;
+    const minimumTextSize = layout.min_font_size_pt ?? defaultMinimumTextSize;
     const measure = (value: string) => font.widthOfTextAtSize(value, size);
     const spacing = layout.line_spacing_pt;
-    const maxWidth = layout.usable_width_pt + (spacing ? -3 : 1.5);
+    const normalWidth = layout.usable_width_pt + (spacing ? -3 : 1.5);
+    const overflow = layout.overflow_right;
+    const extraWidth = overflow && !values[overflow.only_if_empty]?.trim() ? overflow.width_pt : 0;
+    const maxWidth = normalWidth + extraWidth;
 
-    if (field.id.startsWith("cause_") && measure(text.replace(/\s+/g, " ")) > maxWidth) {
+    if (hasCauseIntervals && field.id.startsWith("cause_") && measure(text.replace(/\s+/g, " ")) > maxWidth) {
       const intervalId = field.id.replace("cause_", "interval_");
-      const intervalField = fields.find((candidate) => candidate.id === intervalId);
+      const intervalField = activeFields.find((candidate) => candidate.id === intervalId);
       const intervalLayout = intervalField?.print_layout;
       const intervalText = values[intervalId]?.trim().replace(/\s+/g, " ").toUpperCase() ?? "";
       const causeText = text.replace(/\s+/g, " ");
@@ -117,7 +122,7 @@ function placements(values: Values, font: PDFFont) {
     }
 
     if (field.id === "certifier_address" && values.attendant_address?.trim()) {
-      const continuation = fields.find((candidate) => candidate.id === "certifier_address_line_2");
+      const continuation = activeFields.find((candidate) => candidate.id === "certifier_address_line_2");
       const continuationLayout = continuation?.print_layout;
       const address = values.attendant_address.trim().replace(/\s+/g, " ").toUpperCase();
       if (!continuationLayout) {
@@ -226,6 +231,9 @@ function placements(values: Values, font: PDFFont) {
       const width = font.widthOfTextAtSize(part, textSize);
       const anchor = layout.anchor_x_pt;
       let x = layout.alignment === "right" ? anchor - width : layout.alignment === "left" ? anchor : anchor - width / 2;
+      if (extraWidth && layout.alignment === "center" && width > normalWidth) {
+        x = anchor - normalWidth / 2;
+      }
       if (layout.name_bounds_x_pt) {
         const [left, right] = layout.name_bounds_x_pt;
         x = Math.max(left, Math.min(x, right - width));
@@ -239,17 +247,21 @@ function placements(values: Values, font: PDFFont) {
   return { lines, errors };
 }
 
-export async function renderCertificate(values: Values, fontBytes?: Uint8Array) {
+export async function renderCertificate(values: Values, fontBytes?: Uint8Array, template: PrintTemplate = deathTemplate) {
   const document = await PDFDocument.create();
   document.registerFontkit(fontkit);
   const font = fontBytes
     ? await document.embedFont(fontBytes, { subset: true })
     : await document.embedFont(StandardFonts.CourierBold);
-  const layout = placements(printValues(values), font);
-  const sheet = document.addPage([page.width, page.height]);
+  const isDeath = template.id === deathTemplate.id;
+  const printableValues = isDeath ? printValues(values) : fetalPrintValues(values);
+  const templateFields = template.fields.filter((field) => field.printable);
+  const layout = placements(printableValues, font, templateFields, isDeath);
+  const templatePage = template.pages[0] ?? page;
+  const sheet = document.addPage([templatePage.width, templatePage.height]);
   document.catalog.getOrCreateViewerPreferences().setPrintScaling(PrintScaling.None);
   for (const line of layout.lines) {
-    sheet.drawText(line.text, { x: line.x, y: page.height - line.baseline, size: line.size, font });
+    sheet.drawText(line.text, { x: line.x, y: templatePage.height - line.baseline, size: line.size, font });
   }
-  return { ...layout, bytes: await document.save() };
+  return { ...layout, page: templatePage, bytes: await document.save() };
 }

@@ -1,16 +1,15 @@
 import { useEffect, useRef, useState, type WheelEvent as ReactWheelEvent } from "react";
-import { ArrowLeft, Maximize2, Minus, Plus, Printer, Save, X } from "lucide-react";
+import { ArrowLeft, Info, Maximize2, Minus, Plus, Printer, Save, X } from "lucide-react";
 import { Button } from "./components/ui/button";
-import { page } from "./model";
+import { page, type PrintPage } from "./model";
 import type { Placement } from "./print";
 
-type Sheet = { lines: Placement[]; hasScan: boolean };
+type Sheet = { lines: Placement[]; hasScan: boolean; pageInfo?: PrintPage };
 type Zoom = "page" | "width" | number;
-const widthAt100 = page.width * 96 / 72;
 
-function CertificateSheet({ lines, hasScan }: Sheet) {
-  return <svg className="certificateSheet" viewBox={["0", "0", page.width, page.height].join(" ")} aria-label="Certificate placement preview" role="img">
-    {hasScan && <image href="/certificate-scan.png" width={page.scan_width_pt ?? page.width} height={page.scan_height_pt ?? page.height} />}
+function CertificateSheet({ lines, hasScan, pageInfo = page }: Sheet) {
+  return <svg className="certificateSheet" viewBox={["0", "0", pageInfo.width, pageInfo.height].join(" ")} aria-label="Certificate placement preview" role="img">
+    {hasScan && <image href={pageInfo.scan_src ?? "/certificate-scan.png"} width={pageInfo.scan_width_pt ?? pageInfo.width} height={pageInfo.scan_height_pt ?? pageInfo.height} />}
     {lines.map((line) => <text key={line.id} x={line.x} y={line.baseline} fontFamily="Courier New, monospace" fontWeight="bold" fontSize={line.size}>{line.text}</text>)}
   </svg>;
 }
@@ -22,7 +21,7 @@ function PreviewIssues({ errors, hasScan }: { errors: string[]; hasScan: boolean
   </>;
 }
 
-export function CompactPreview({ lines, hasScan, errors, onEnlarge }: Sheet & {
+export function CompactPreview({ lines, hasScan, pageInfo, errors, onEnlarge }: Sheet & {
   errors: string[];
   onEnlarge: () => void;
 }) {
@@ -30,7 +29,7 @@ export function CompactPreview({ lines, hasScan, errors, onEnlarge }: Sheet & {
     <div className="previewCard">
       <header className="previewHeading"><h2>Print preview</h2></header>
       <button className="previewThumbnail" aria-label="Enlarge certificate preview" onClick={onEnlarge}>
-        <div className="paper"><CertificateSheet lines={lines} hasScan={hasScan} /></div>
+        <div className="paper"><CertificateSheet lines={lines} hasScan={hasScan} pageInfo={pageInfo} /></div>
       </button>
       <div className="previewActions">
         <Button variant="outline" className="enlargeButton" onClick={onEnlarge}><Maximize2 size={15} /> Enlarge preview</Button>
@@ -40,7 +39,7 @@ export function CompactPreview({ lines, hasScan, errors, onEnlarge }: Sheet & {
   </aside>;
 }
 
-export function PreviewDialog({ dialog, lines, hasScan, errors, status, busy, finalReview, canSave, onSave, canExport, onExport, onPrint }: Sheet & {
+export function PreviewDialog({ dialog, lines, hasScan, pageInfo, errors, status, busy, finalReview, canSave, onSave, canExport, onExport, onPrint }: Sheet & {
   onPrint: () => void;
   dialog: React.RefObject<HTMLDialogElement | null>;
   errors: string[];
@@ -53,6 +52,8 @@ export function PreviewDialog({ dialog, lines, hasScan, errors, status, busy, fi
   onExport: () => void;
 }) {
   const viewport = useRef<HTMLDivElement>(null);
+  const templatePage = pageInfo ?? page;
+  const widthAt100 = templatePage.width * 96 / 72;
   const [zoom, setZoom] = useState<Zoom>("page");
   const [available, setAvailable] = useState({ width: 0, height: 0 });
 
@@ -69,7 +70,7 @@ export function PreviewDialog({ dialog, lines, hasScan, errors, status, busy, fi
   const width = Math.max(1, available.width - 36);
   const height = Math.max(1, available.height - 36);
   const paperWidth = zoom === "width" ? width
-    : zoom === "page" ? Math.min(width, height * page.width / page.height)
+    : zoom === "page" ? Math.min(width, height * templatePage.width / templatePage.height)
     : widthAt100 * zoom / 100;
   const percent = Math.round(paperWidth / widthAt100 * 100);
 
@@ -125,18 +126,26 @@ export function PreviewDialog({ dialog, lines, hasScan, errors, status, busy, fi
         title="Hold Ctrl and scroll over the page to zoom">
         <span className="sr-only">Hold Ctrl and scroll over the page to zoom. Scroll normally to move through the page.</span>
         <div className="reviewCanvas">
-          <div className="paper" style={{ width: paperWidth }}><CertificateSheet lines={lines} hasScan={hasScan} /></div>
+          <div className="paper" style={{ width: paperWidth }}><CertificateSheet lines={lines} hasScan={hasScan} pageInfo={templatePage} /></div>
           <PreviewIssues errors={errors} hasScan={hasScan} />
         </div>
       </div>
       </div>
       <footer className="reviewFooter">
-        <Button variant="outline" disabled={busy} onClick={() => dialog.current?.close()}><ArrowLeft size={16} /> Back to editing</Button>
-        <span role="status" className="small">{status || "For printing, use Actual Size (100%)."}</span>
-        <div className="reviewActions">
-          {finalReview && <Button variant="outline" onClick={onSave} disabled={!canSave}><Save size={16} /> Save certificate</Button>}
-          {!finalReview && <Button variant="outline" onClick={onExport} disabled={!canExport}><Printer size={16} /> Download PDF</Button>}
-        {finalReview && <Button disabled={!canExport} onClick={onPrint}><Printer size={16} /> Save &amp; print</Button>}</div>
+        <div className="reviewNote">
+          <Info size={16} aria-hidden="true" />
+          <span role="status" className="small">{status || (templatePage.scan_src
+            ? "Use 8.5 × 13 in paper at Actual Size (100%). Only the entered values print."
+            : "For printing, use Actual Size (100%).")}</span>
+        </div>
+        <div className="reviewButtons">
+          <Button variant="outline" disabled={busy} onClick={() => dialog.current?.close()}><ArrowLeft size={16} /> Back to editing</Button>
+          <div className="reviewActions">
+            {finalReview && <Button variant="outline" onClick={onSave} disabled={!canSave}><Save size={16} /> Save certificate</Button>}
+            {(!finalReview || templatePage.scan_src) && <Button variant="outline" onClick={onExport} disabled={!canExport}><Printer size={16} /> Download PDF</Button>}
+            {finalReview && <Button disabled={!canExport} onClick={onPrint}><Printer size={16} /> Save &amp; print</Button>}
+          </div>
+        </div>
       </footer>
     </div>
   </dialog>;

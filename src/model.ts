@@ -1,7 +1,9 @@
 import { invoke, isTauri } from "@tauri-apps/api/core";
 import { z } from "zod";
 import { validateCertificate } from "./certificateValues";
+import { validateFetalValues } from "./fetalValues";
 import source from "./assets/death-certificate.v1.json";
+import fetalSource from "./assets/fetal-death.v1.json";
 
 const valuesSchema = z.record(z.string(), z.string().max(1000));
 export type Values = z.infer<typeof valuesSchema>;
@@ -13,9 +15,10 @@ export interface Certificate {
   id: number;
   values: Values;
   updatedAt: string;
+  templateVersion: string;
 }
 
-interface Layout {
+export interface PrintLayout {
   font_size_pt: number;
   alignment: string;
   anchor_x_pt: number;
@@ -23,6 +26,18 @@ interface Layout {
   usable_width_pt: number;
   line_spacing_pt?: number;
   name_bounds_x_pt?: number[];
+  min_font_size_pt?: number;
+  overflow_right?: { width_pt: number; only_if_empty: string };
+}
+
+export interface PrintPage {
+  page: number;
+  width: number;
+  height: number;
+  scan_width_pt?: number;
+  scan_height_pt?: number;
+  scan_src?: string;
+  side?: string;
 }
 
 export interface Field {
@@ -30,14 +45,40 @@ export interface Field {
   label: string;
   section: string;
   type: string;
-  print_layout?: Layout;
+  print_layout?: PrintLayout;
+  input_type?: string;
+  condition?: string;
   printable: boolean;
 }
 
-export const fields: Field[] = source.fields.filter((field) => field.printable);
-export const page = source.pages[0];
-export const desktop = isTauri();
+export interface PrintTemplate {
+  id?: string;
+  form: string;
+  source: string;
+  coordinate_system: { units: string; origin: string; x_direction: string; y_direction: string };
+  pages: PrintPage[];
+  calibration_status: string;
+  coverage_notes: string[];
+  print_defaults: { font: string; case: string; font_size_pt: number };
+  fields: Field[];
+  sample_values?: Values;
+}
+
 export const templateVersion = "death-certificate-front-v1";
+export const fetalTemplateVersion = "fetal-death-v1";
+export const deathTemplate: PrintTemplate = { ...source, id: templateVersion };
+export const fetalDeathTemplate: PrintTemplate = fetalSource;
+export const certificateForms = [
+  { version: templateVersion, label: "Death Certificate", template: deathTemplate },
+  { version: fetalTemplateVersion, label: "Fetal Death Certificate", template: fetalDeathTemplate },
+] as const;
+export type CertificateVersion = typeof certificateForms[number]["version"];
+export function certificateForm(version: string) {
+  return certificateForms.find((form) => form.version === version);
+}
+export const fields: Field[] = deathTemplate.fields.filter((field) => field.printable);
+export const page = deathTemplate.pages[0];
+export const desktop = isTauri();
 
 export const sample: Values = {
   province: "Sample Province", city_municipality: "Sample Municipality",
@@ -56,11 +97,11 @@ export function listCertificates() {
   return invoke<Certificate[]>("list_certificates");
 }
 
-export function saveCertificate(id: number | null, values: Values) {
+export function saveCertificate(id: number | null, values: Values, version: CertificateVersion = templateVersion) {
   const normalized = valuesSchema.parse(trimFields(values));
-  const errors = validateCertificate(normalized);
+  const errors = version === fetalTemplateVersion ? validateFetalValues(normalized) : validateCertificate(normalized);
   if (errors.length) throw new Error(errors.join(" "));
-  return invoke<Certificate>("save_certificate", { id, values: normalized, templateVersion });
+  return invoke<Certificate>("save_certificate", { id, values: normalized, templateVersion: version });
 }
 
 export function loadFont() {
@@ -82,6 +123,13 @@ export interface CertificateDefaults {
   attendant_name: string;
   attendant_address: string;
   certifier_title: string;
+  delivery_place_address: string;
+  delivery_place_city_municipality: string;
+  delivery_place_province: string;
+  fetal_attendant_name: string;
+  fetal_attendant_title: string;
+  fetal_attendant_address: string;
+  fetal_reviewer_name: string;
 }
 
 export interface Doctor {
@@ -93,6 +141,8 @@ export const emptyDefaults: CertificateDefaults = {
   province: "", city_municipality: "", death_place: "", preparer_name: "", preparer_title: "",
   registrar_name: "", registrar_title: "",
   attendant_name: "", attendant_address: "", certifier_title: "Attending Physician",
+  delivery_place_address: "", delivery_place_city_municipality: "", delivery_place_province: "",
+  fetal_attendant_name: "", fetal_attendant_title: "", fetal_attendant_address: "", fetal_reviewer_name: "",
 };
 
 export function loadDefaults() {
@@ -115,8 +165,8 @@ export function deleteDoctor(id: number) {
   return invoke<void>("delete_doctor", { id });
 }
 
-export function printCertificate(lines: import("./print").Placement[]) {
-  return invoke<void>("open_print_window", { lines });
+export function printCertificate(lines: import("./print").Placement[], version: CertificateVersion = templateVersion) {
+  return invoke<void>("open_print_window", { lines, templateVersion: version });
 }
 
 export function deleteCertificate(id: number) {

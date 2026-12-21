@@ -60,6 +60,11 @@ h2 { font-size: 17px; font-weight: 700; }
   overflow: auto;
 }
 .homeHeader { display: grid; gap: 14px; }
+.homeFilters { display: flex; flex-wrap: wrap; gap: 8px; }
+.homeFilters .search { flex: 1 1 240px; }
+.formFilter { padding: 8px 12px; border: 1px solid #cddbd8; border-radius: 7px; background: white; color: #182c2a; }
+.formChoices { display: grid; gap: 8px; margin-top: 16px; }
+.formChoices > button { justify-content: space-between; }
 .search {
   display: flex;
   gap: 8px;
@@ -80,6 +85,12 @@ h2 { font-size: 17px; font-weight: 700; }
 .records th:nth-child(2) { width: 15%; }
 .records th:nth-child(3) { width: 25%; }
 .records th:nth-child(4) { width: 20%; }
+.certificateRecords th:nth-child(1) { width: 31%; }
+.certificateRecords th:nth-child(2) { width: 23%; }
+.certificateRecords th:nth-child(3) { width: 18%; }
+.certificateRecords th:nth-child(4) { width: 16%; }
+.certificateRecords th:nth-child(5) { width: 12%; min-width: 90px; }
+.certificateRecords .recordActionsCell { padding-inline: 6px; }
 .records th, .records td { padding: 12px 16px; border-bottom: 1px solid var(--border); }
 .records td { overflow-wrap: anywhere; }
 .records tbody tr:last-child td { border-bottom: 0; }
@@ -110,10 +121,12 @@ h2 { font-size: 17px; font-weight: 700; }
 
 .stepper { position: relative; max-width: 850px; width: 100%; margin-inline: auto; --step-size: 38px; }
 .stages { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.stages.fetalStages { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 .stepper::before {
   content: ""; position: absolute; top: calc(var(--step-size) / 2);
   left: 12.5%; right: 12.5%; height: 1px; background: var(--border);
 }
+.fetalStepper::before { left: 10%; right: 10%; }
 .currentStageMarker {
   position: absolute; top: 0; z-index: 1; width: var(--step-size); height: var(--step-size);
   transform: translateX(-50%); transition: left 220ms ease;
@@ -165,6 +178,15 @@ h2 { font-size: 17px; font-weight: 700; }
 .certificateGrid > .field { grid-column: span 3; min-width: 0; }
 .certificateGrid > .fieldThird { grid-column: span 2; }
 .certificateGrid > .fieldFull { grid-column: 1 / -1; }
+.fetalGrid > div { grid-column: span 3; min-width: 0; }
+.fetalGrid > .fieldThird { grid-column: span 2; }
+.fetalGrid > .fieldFull { grid-column: 1 / -1; }
+@media (max-width: 900px) {
+  .fetalGrid > .fieldThird { grid-column: span 3; }
+}
+@media (max-width: 580px) {
+  .fetalGrid > div, .fetalGrid > .fieldThird { grid-column: 1 / -1; }
+}
 .certificateGrid .choice { padding: 6px 8px; background: #f5f9f7; border-radius: 6px; }
 .certificateGrid .choice input { flex-shrink: 0; }
 .ageGrid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
@@ -217,7 +239,7 @@ h2 { font-size: 17px; font-weight: 700; }
   background: white;
   border-top: 1px solid var(--border);
 }
-.editorFooter > .small, .reviewFooter > .small { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.editorFooter > .small { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 
 .review {
   position: fixed;
@@ -244,8 +266,12 @@ h2 { font-size: 17px; font-weight: 700; }
   background: white;
   border-bottom: 1px solid var(--border);
 }
-.reviewActions { display: flex; gap: 8px; margin-left: auto; }
-.reviewFooter { flex-wrap: wrap; }
+.reviewFooter { display: grid; gap: 8px; }
+.reviewNote { display: flex; align-items: flex-start; gap: 7px; min-width: 0; color: var(--muted); }
+.reviewNote svg { margin-top: 1px; flex: none; }
+.reviewNote .small { min-width: 0; overflow-wrap: anywhere; }
+.reviewButtons, .reviewActions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.reviewActions { margin-left: auto; justify-content: flex-end; min-width: 0; }
 .reviewHeader > button:last-child { justify-self: end; }
 .zoomTools { display: flex; align-items: center; gap: 4px; }
 .zoomTools button { min-height: 32px; height: 34px; padding-inline: 9px; font-size: 13px; }
@@ -271,7 +297,7 @@ h2 { font-size: 17px; font-weight: 700; }
   .zoomTools { grid-row: 2; grid-column: 1 / -1; justify-content: center; }
   .stages strong { font-size: 11px; }
   .fieldsGrid { grid-template-columns: minmax(0, 1fr); }
-  .editorFooter, .reviewFooter { flex-wrap: wrap; }
+  .editorFooter { flex-wrap: wrap; }
 }
 
 .settingsScreen {
@@ -448,6 +474,8 @@ h2 { font-size: 17px; font-weight: 700; }
     font-weight: 600;
   }
   .records td:nth-child(4) { grid-column: 3; grid-row: 1 / span 2; }
+  .certificateRecords td:nth-child(4) { grid-column: auto; grid-row: auto; }
+  .certificateRecords .recordActionsCell { grid-column: 3; grid-row: 1 / span 3; }
   .records .empty { grid-column: 1 / -1; padding: 32px 12px; text-align: center; }
 }
 .confirmationDialog { margin: auto; width: min(480px, calc(100vw - 32px)); border: 1px solid var(--border); border-radius: 12px; padding: 24px; box-shadow: 0 15px 50px #163b3b35; }

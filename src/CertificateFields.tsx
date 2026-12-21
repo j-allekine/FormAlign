@@ -30,7 +30,7 @@ function optionsFor(labels: string[]): ChoiceOption[] {
   return labels.map((label) => ({ value: label, label }));
 }
 
-function RadioChoices({ label, options, value, onChange, className = "" }: {
+export function RadioChoices({ label, options, value, onChange, className = "" }: {
   label: string;
   options: ChoiceOption[];
   value: string;
@@ -52,8 +52,10 @@ function RadioChoices({ label, options, value, onChange, className = "" }: {
   </fieldset>;
 }
 
-function ListedField({ field, value, onChange, width }: { field: Field; value: string; onChange: Change; width: string }) {
-  const config = dropdowns[field.id];
+export function ListedField({ field, value, onChange, width, optionsKey = field.id }: {
+  field: Field; value: string; onChange: Change; width: string; optionsKey?: string;
+}) {
+  const config = dropdowns[optionsKey];
   const matched = config.options.find((item) => item.toLowerCase() === value.toLowerCase());
   const custom = Boolean(config.other && value && !matched);
   const options = optionsFor(config.options);
