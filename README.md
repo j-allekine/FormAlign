@@ -27,7 +27,7 @@ To restore an automatic backup, close FormAlign, open `%LOCALAPPDATA%\com.jallek
 
 ## Printing
 
-The death certificate layout is `src/assets/death-certificate.v1.json`; its approved coordinates and typography are retained. The fetal death layout is `src/assets/fetal-death.v1.json`. Both are mapped in PDF points and print at Actual Size (100%). The fetal scan is included in `public/fetal-death-scan.png` for preview only; it is not embedded in generated PDFs. Windows Courier New Bold is loaded locally when generating PDFs.
+The death certificate layout is `src/assets/death-certificate.v1.json`; its approved coordinates and typography are retained. The fetal death layout is `src/assets/fetal-death.v1.json`. Both are mapped in PDF points and print at Actual Size (100%). Scanned templates are included in `public/death-certificate-scan.png` and `public/fetal-death-scan.png` for preview only; they are not embedded in generated PDFs. Windows Courier New Bold is loaded locally when generating PDFs.
 
 ## Development
 
